@@ -32,7 +32,7 @@ def build_html(results, target):
     body = "\n".join(cards) if cards else "<p>No scans in this session.</p>"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>ReconDesk Report - {escape(target or 'session')}</title>
+<title>AbidRecon Report - {escape(target or 'session')}</title>
 <style>
 body{{font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;color:#c9d1d9;margin:0;padding:32px}}
 h1{{margin:0 0 8px}} .sub{{color:#8b949e;margin-bottom:28px}}
@@ -44,10 +44,10 @@ h1{{margin:0 0 8px}} .sub{{color:#8b949e;margin-bottom:28px}}
 pre{{background:#010409;border:1px solid #21262d;border-radius:6px;padding:12px;overflow:auto;
 white-space:pre-wrap;word-break:break-word;font-size:.8rem;color:#a5d6ff;max-height:420px}}
 </style></head><body>
-<h1>ReconDesk Report</h1>
+<h1>AbidRecon Report</h1>
 <div class="sub">Target: {escape(target or '—')} &middot; Generated: {datetime.now():%Y-%m-%d %H:%M:%S}
 &middot; Tools: {len(results)}</div>
 {body}
 <footer style="color:#59636e;font-size:.76rem;margin-top:30px">
-Authorized testing only. ReconDesk is an educational OSINT/recon UI.
+Authorized testing only. AbidRecon is an educational OSINT/recon UI.
 </footer></body></html>"""

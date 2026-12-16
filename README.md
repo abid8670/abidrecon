@@ -1,12 +1,28 @@
-# ReconDesk — Flask Web Reconnaissance Console
+# AbidRecon — Flask Web Reconnaissance Console
 
-A small, friendly web UI that puts the commands from
-[farzeen-ali/Reconnaissance-for-Information-Gathering](https://github.com/farzeen-ali/Reconnaissance-for-Information-Gathering)
-behind a browser. Type a domain, click a tool, see clean structured results.
+A professional, browser-based OSINT / reconnaissance workspace with ten classic
+information-gathering tools. Type a domain, pick a tool, and get clean parsed results
+with a live dependency audit.
+
+**Built by [Abid Iqbal](https://github.com/abid8670)** — IT Manager, Digital Transformation Consultant and Cyber Security practitioner.
+Certified **ISO/IEC 27001 Information Security Associate™** by SkillFront
+([verifiable badge](https://www.skillfront.com/Badges/57568027990934), certificate no. 57568027990934, issued 2026-11-11, lifetime validity).
 
 > ⚠️ **Authorized testing only.** Active tools (ping, traceroute, port scan)
 > require an explicit permission checkbox. Never point this at systems you do
 > not own or have written permission to test.
+
+## Features
+
+- **10 recon tools** — passive OSINT and active network checks in one UI.
+- **Live dependency audit** at `/api/environment` — shows the real binary path, requirement,
+  Windows/Linux install commands, fallback engine and numbered process steps for every tool.
+- **Deep tool details** — expand "Setup & steps" on any tool card, or read the full
+  Environment section for the complete matrix.
+- **Safe by design** — fixed tool registry, validated targets, `shell=False`, timeouts,
+  authorization gate, `textContent` rendering, escaped reports, localhost binding.
+- **Clean output** — parsed JSON and raw text tabs, copy buttons, filters and a
+  standalone downloadable HTML report.
 
 ## Commands implemented
 
@@ -23,6 +39,29 @@ behind a browser. Type a domain, click a tool, see clean structured results.
 | HTTP headers | `curl -I` | `requests` GET + missing security header detection |
 | Red Hawk | `php rhawk.php -i` | Aggregated: headers + DNS + WHOIS + subdomains + robots/sitemap |
 
+## Dependency audit matrix
+
+Audit is performed live by `environment.py` when the page loads and on "Re-run audit".
+The table below is a snapshot from the development machine (Windows, Python 3.13.7).
+
+| Tool | Needed | Status on dev machine | Where to install | If missing |
+|---|---|---|---|---|
+| Ping | OS `ping` | ✅ `C:\Windows\System32\ping.EXE` | Built-in on Windows · Linux: `sudo apt install iputils-ping` | Clear error |
+| Traceroute | `tracert` / `traceroute` | ✅ `tracert.exe` (built-in) | Built-in on Windows · Linux: `sudo apt install traceroute` | Clear error |
+| WHOIS | Python socket + port 43 | ✅ Native, no binary | No install; allow outbound TCP 43 · optional `whois` package | Network error only |
+| DNS | Python socket (`dig` optional) | ✅ Native (`dig` missing, not required) | Linux: `sudo apt install dnsutils` · Windows: ISC BIND download | Python resolver still works |
+| crt.sh | `requests` + internet | ✅ `requests` installed | `pip install requests` | API error returned |
+| Subfinder | `subfinder` (optional) | ⚠️ Missing → **crt.sh fallback** | GitHub Releases (`.exe` on PATH) · Linux: `go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest` | Certificate-transparency fallback |
+| theHarvester | `theHarvester` (optional) | ⚠️ Missing → **OSINT fallback** | `pip install theHarvester` | DuckDuckGo + crt.sh fallback |
+| Nmap | `nmap` (optional) | ⚠️ Missing → **TCP connect fallback** | https://nmap.org/download.html · Linux: `sudo apt install nmap` | 24 common ports via socket scan |
+| HTTP headers | `requests` | ✅ `requests` installed | `pip install requests` | HTTPS → HTTP retry |
+| Red Hawk | None extra (PHP not required) | ✅ Native aggregate | Original RED_HAWK needs PHP; this UI does not | Per-section error isolation |
+
+Python packages checked: **Flask ✅, requests ✅, Pillow ✅** (Pillow only used for image inspection during development).
+Binaries found: `ping`, `tracert`, `curl`. Missing: `traceroute`, `nmap`, `dig`, `whois`,
+`subfinder`, `theHarvester`, `jq`, `php` — none of these block the app because every
+missing binary has either a Python-native implementation or a documented fallback.
+
 ## Install & run
 
 ```bash
@@ -30,6 +69,15 @@ cd recon_web
 python -m pip install -r requirements.txt
 python -m recon_web.app
 # open http://127.0.0.1:5000
+```
+
+Optional extras (only needed if you want the real binaries instead of fallbacks):
+
+```bash
+python -m pip install theHarvester
+# nmap:  https://nmap.org/download.html
+# subfinder: go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+# dig (Linux): sudo apt install dnsutils
 ```
 
 Bind address and timeouts can be changed with env vars:
@@ -52,6 +100,7 @@ Bind address and timeouts can be changed with env vars:
 |---|---|---|
 | `/` | GET | Web UI |
 | `/api/tools` | GET | Tool metadata |
+| `/api/environment` | GET | Live dependency audit (binaries, packages, requirements, steps) |
 | `/health` | GET | Health check |
 | `/api/scan` | POST | `{tool, target, authorized}` → `ToolResult` JSON |
 | `/api/report` | POST | `{results, target}` → standalone HTML report |
@@ -62,3 +111,31 @@ Bind address and timeouts can be changed with env vars:
 # from the workspace root
 python -m unittest discover -s recon_web/tests -t . -v
 ```
+
+## About the maker
+
+**Abid Iqbal** ([@abid8670](https://github.com/abid8670)) — IT Manager & Digital Transformation
+Consultant, cyber security practitioner, Lahore, Pakistan. 6+ years across digital transformation,
+infrastructure management and ERP systems; currently Assistant Manager IT & Networks at
+Blue Group of Companies. Cyber security training at ITU Lahore (Kali Linux, Nmap, Wireshark,
+Metasploit, Burp Suite, OWASP ZAP), CCNA certified, and holder of the SkillFront
+**ISO/IEC 27001 Information Security Associate™** credential
+([verify badge](https://www.skillfront.com/Badges/57568027990934)).
+
+Contact: [email](mailto:Abid8670@gmail.com) · [WhatsApp](https://wa.me/923014671929) ·
+[GitHub](https://github.com/abid8670)
+
+## Search visibility (SEO)
+
+The landing page ships with descriptive `<title>`, meta description and keywords, Open Graph and
+Twitter cards, a canonical link to the repository, semantic headings, image alt text and JSON-LD
+structured data describing both **Abid Iqbal** (Person) and **AbidRecon** (SoftwareApplication).
+`/robots.txt` and `/sitemap.xml` are available for crawlers. Names used for indexing:
+“AbidRecon”, “Abid Iqbal” and “abid8670”.
+
+## Credits
+
+- **Application, design and code:** Abid Iqbal — https://github.com/abid8670
+- **Certification:** ISO/IEC 27001 Information Security Associate™, SkillFront — https://www.skillfront.com/Badges/57568027990934
+
+Educational use only. Authorized testing only.

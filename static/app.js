@@ -1,19 +1,24 @@
-/* ReconDesk UI logic — all server output is inserted with textContent. */
+/* AbidRecon UI logic.
+   Server-supplied text is always inserted with textContent — never innerHTML. */
 (function () {
   'use strict';
 
   const tools = window.RECON_TOOLS || [];
+  let env = window.RECON_ENV || null;
   const results = [];
+  const expandedCards = new Set();
   let filter = 'all';
-  let running = 0;
 
   const $ = (selector) => document.querySelector(selector);
-  const grid = $('#toolGrid');
+  const toolGrid = $('#toolGrid');
+  const envGrid = $('#envGrid');
+  const envSummary = $('#envSummary');
   const resultsBox = $('#results');
   const targetInput = $('#target');
   const consent = $('#consent');
   const toastBox = $('#toast');
 
+  /* ---------------------------------------------------------- helpers */
   function toast(message, isError) {
     toastBox.textContent = message;
     toastBox.classList.toggle('error', !!isError);
@@ -27,60 +32,234 @@
 
   function requireTarget() {
     if (!targetValue()) {
-      targetInput.focus();
+      $('#console').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      targetInput.focus({ preventScroll: true });
       toast('Pehle target likho (e.g. example.com).', true);
       return false;
     }
     return true;
   }
 
-  function renderTools() {
-    grid.innerHTML = '';
-    tools
-      .filter((tool) => filter === 'all' || tool.category === filter)
-      .forEach((tool) => {
-        const card = document.createElement('article');
-        card.className = 'tool-card ' + tool.category;
-        card.dataset.tool = tool.id;
-
-        const top = document.createElement('div');
-        top.className = 'tool-top';
-        const icon = document.createElement('div');
-        icon.className = 'tool-icon';
-        icon.textContent = tool.icon;
-        const name = document.createElement('div');
-        name.className = 'tool-name';
-        name.textContent = tool.name;
-        const badge = document.createElement('span');
-        badge.className = 'badge ' + tool.category;
-        badge.textContent = tool.category.toUpperCase();
-        top.append(icon, name, badge);
-
-        const desc = document.createElement('p');
-        desc.className = 'tool-desc';
-        desc.textContent = tool.description;
-
-        const foot = document.createElement('div');
-        foot.className = 'tool-foot';
-        const tagBox = document.createElement('div');
-        tagBox.className = 'tags';
-        tool.tags.forEach((tag) => {
-          const t = document.createElement('span');
-          t.className = 'tag';
-          t.textContent = tag;
-          tagBox.appendChild(t);
-        });
-        const button = document.createElement('button');
-        button.className = 'run-btn';
-        button.textContent = 'Run';
-        button.dataset.run = tool.id;
-        foot.append(tagBox, button);
-
-        card.append(top, desc, foot);
-        grid.appendChild(card);
-      });
+  function envFor(toolId) {
+    return (env && env.tools ? env.tools : []).find((item) => item.tool === toolId) || null;
   }
 
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function badge(className, text) {
+    return el('span', 'badge ' + className, text);
+  }
+
+  /* ------------------------------------------------------- hero + nav */
+  function renderHero() {
+    if (!env) return;
+    const summary = env.summary || {};
+    $('#statToolCount').textContent = String(summary.total || tools.length);
+    $('#statReadyCount').textContent = String(summary.ready ?? '—');
+    $('#statFallbackCount').textContent = String(summary.fallback ?? '—');
+    $('#miniPython').textContent = 'v' + (env.python || '?');
+    $('#miniStatus').textContent = summary.fallback
+      ? summary.fallback + ' tools in fallback mode'
+      : 'all tools ready';
+    renderAnalysis();
+  }
+
+  function renderAnalysis() {
+    if (!env) return;
+    const allTools = env.tools || [];
+    const missing = [];
+    const seen = new Set();
+    allTools.forEach((item) => {
+      (item.missing || []).forEach((name) => {
+        const key = name.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          missing.push(name);
+        }
+      });
+    });
+    $('#analysisPython').textContent = 'v' + (env.python || '?');
+    $('#analysisReady').textContent = String((env.summary || {}).ready ?? '—');
+    $('#analysisFallback').textContent = String((env.summary || {}).fallback ?? '—');
+    $('#analysisMissingCount').textContent = String(missing.length);
+    $('#analysisPlatform').textContent = (env.platform || 'unknown').split(' ').slice(0, 2).join(' ');
+    $('#auditStamp').textContent = 'Audited ' + (env.generated_at || 'just now');
+    $('#missingList').textContent = missing.length
+      ? ' On this machine, ' + missing.join(', ') + ' are absent — '
+      : ' All optional binaries are present. ';
+  }
+
+  function initNav() {
+    const toggle = $('#navToggle');
+    const links = $('#navLinks');
+    toggle.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '×' : '☰';
+    });
+    links.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        links.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = '☰';
+      }
+    });
+  }
+
+  /* ------------------------------------------------------- tool cards */
+  function detailRow(title, value, isCode) {
+    const row = el('div', 'detail-row');
+    row.appendChild(el('h5', '', title));
+    row.appendChild(isCode ? el('code', '', value) : el('p', '', value));
+    return row;
+  }
+
+  function stepsList(steps) {
+    const list = el('ol', '');
+    (steps || []).forEach((step) => list.appendChild(el('li', '', step)));
+    return list;
+  }
+
+  function renderTools() {
+    toolGrid.innerHTML = '';
+    const visible = tools.filter((tool) => filter === 'all' || tool.category === filter);
+    $('#toolCountLabel').textContent = visible.length + ' tool' + (visible.length === 1 ? '' : 's');
+
+    visible.forEach((tool) => {
+      const info = envFor(tool.id);
+      const card = el('article', 'tool-card ' + tool.category);
+      card.dataset.tool = tool.id;
+      if (expandedCards.has(tool.id)) card.classList.add('expanded');
+
+      const top = el('div', 'tool-top');
+      top.appendChild(el('div', 'tool-icon', tool.icon));
+      top.appendChild(el('div', 'tool-name', tool.name));
+      const badges = el('div', 'tool-badges');
+      badges.appendChild(badge(tool.category, tool.category.toUpperCase()));
+      badges.appendChild(badge(info ? info.status : 'fallback', info ? info.status.toUpperCase() : 'UNKNOWN'));
+      top.appendChild(badges);
+
+      const desc = el('p', 'tool-desc', tool.description);
+
+      const envLine = el('div', 'tool-env-line');
+      const envStrong = el('strong', '', info && info.status === 'ready' ? 'Ready' : 'Fallback');
+      envLine.append(envStrong, document.createTextNode(
+        ' · ' + (info && info.path ? info.path : (info ? info.mode + ' engine' : 'not audited'))
+      ));
+
+      const foot = el('div', 'tool-foot');
+      const tagBox = el('div', 'tags');
+      (tool.tags || []).forEach((tag) => tagBox.appendChild(el('span', 'tag', tag)));
+      const actions = el('div', 'tool-actions');
+      const detailsBtn = el('button', 'details-btn', expandedCards.has(tool.id) ? 'Hide details' : 'Setup & steps');
+      detailsBtn.dataset.details = tool.id;
+      const runBtn = el('button', 'run-btn', 'Run');
+      runBtn.dataset.run = tool.id;
+      actions.append(detailsBtn, runBtn);
+      foot.append(tagBox, actions);
+
+      const details = el('div', 'tool-details');
+      details.dataset.detailsBody = tool.id;
+      if (info) {
+        details.appendChild(detailRow('Requirement', info.requirement));
+        details.appendChild(detailRow('Install · Windows', info.install_windows, true));
+        details.appendChild(detailRow('Install · Linux', info.install_linux, true));
+        details.appendChild(detailRow('If dependency missing', info.fallback));
+        const stepWrap = el('div', 'detail-row');
+        stepWrap.appendChild(el('h5', '', 'Process steps'));
+        stepWrap.appendChild(stepsList(info.steps));
+        details.appendChild(stepWrap);
+      } else {
+        details.appendChild(el('p', 'muted', 'Environment audit unavailable.'));
+      }
+
+      card.append(top, desc, envLine, foot, details);
+      toolGrid.appendChild(card);
+    });
+  }
+
+  /* -------------------------------------------------- environment area */
+  function envStat(label, value, tone) {
+    const box = el('div', 'env-stat' + (tone ? ' ' + tone : ''));
+    box.appendChild(el('span', '', label));
+    box.appendChild(el('strong', '', value));
+    return box;
+  }
+
+  function renderEnvironment() {
+    envSummary.innerHTML = '';
+    envGrid.innerHTML = '';
+    if (!env) {
+      envSummary.appendChild(envStat('Audit', 'unavailable', 'warn'));
+      envGrid.appendChild(el('p', 'empty-env', 'Environment audit load nahi hua.'));
+      return;
+    }
+
+    const packages = env.packages || {};
+    const installed = Object.values(packages).filter(Boolean).length;
+    envSummary.appendChild(envStat('Python', 'v' + (env.python || '?')));
+    envSummary.appendChild(envStat('Python packages', installed + '/' + Object.keys(packages).length + ' installed', 'good'));
+    envSummary.appendChild(envStat('Tools ready', (env.summary || {}).ready ?? '—', 'good'));
+    envSummary.appendChild(envStat('Fallback mode', (env.summary || {}).fallback ?? '—', 'warn'));
+    envSummary.appendChild(envStat('Audited at', env.generated_at || '—'));
+
+    (env.tools || []).forEach((item) => {
+      const card = el('article', 'env-card');
+      const head = el('div', 'env-card-head');
+      head.appendChild(el('h3', '', item.name));
+      head.appendChild(badge(item.status, item.status.toUpperCase()));
+      card.appendChild(head);
+      card.appendChild(el('div', 'env-path', item.path ? item.path : item.mode + ' engine (Python)'));
+
+      const req = el('div', 'env-row');
+      req.appendChild(el('span', '', 'Requirement'));
+      req.appendChild(el('p', '', item.requirement));
+      card.appendChild(req);
+
+      const win = el('div', 'env-row');
+      win.appendChild(el('span', '', 'Install · Windows'));
+      win.appendChild(el('code', 'install-box', item.install_windows));
+      card.appendChild(win);
+
+      const lin = el('div', 'env-row');
+      lin.appendChild(el('span', '', 'Install · Linux / macOS'));
+      lin.appendChild(el('code', 'install-box', item.install_linux));
+      card.appendChild(lin);
+
+      const fb = el('div', 'env-row');
+      fb.appendChild(el('span', '', 'Availability / fallback'));
+      fb.appendChild(el('p', '', item.fallback));
+      card.appendChild(fb);
+
+      const steps = el('div', 'env-row');
+      steps.appendChild(el('span', '', 'Process steps'));
+      steps.appendChild(stepsList(item.steps));
+      card.appendChild(steps);
+
+      envGrid.appendChild(card);
+    });
+  }
+
+  async function refreshEnvironment(silent) {
+    try {
+      const response = await fetch('/api/environment');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      env = await response.json();
+      renderHero();
+      renderEnvironment();
+      renderTools();
+      if (!silent) toast('Environment audit refreshed.');
+    } catch (error) {
+      if (!silent) toast('Audit fail: ' + error.message, true);
+    }
+  }
+
+  /* ------------------------------------------------------------ scans */
   function updateStats() {
     $('#statDone').textContent = String(results.length);
     const findings = results.reduce((sum, r) => {
@@ -95,25 +274,22 @@
   }
 
   function setToolRunning(id, active) {
-    const button = grid.querySelector('[data-run="' + id + '"]');
+    const button = toolGrid.querySelector('[data-run="' + id + '"]');
     if (!button) return;
     button.disabled = active;
     button.textContent = active ? 'Running…' : 'Run';
   }
 
   async function runTool(toolId) {
-    if (running && false) return;
     if (!requireTarget()) return;
-
-    const tool = tools.find((t) => t.id === toolId);
-    if (tool.category === 'active' && !consent.checked) {
+    const tool = tools.find((item) => item.id === toolId);
+    if (tool && tool.category === 'active' && !consent.checked) {
+      $('#console').scrollIntoView({ behavior: 'smooth', block: 'start' });
       toast('Active tool chalane ke liye permission checkbox tick karo.', true);
       return;
     }
 
-    running++;
     setToolRunning(toolId, true);
-
     try {
       const response = await fetch('/api/scan', {
         method: 'POST',
@@ -132,11 +308,10 @@
       results.unshift(payload);
       renderResults();
       $('#statTime').textContent = payload.duration + 's';
-      toast(tool.name + ' complete — ' + (payload.summary || payload.status));
+      toast((tool ? tool.name : toolId) + ' complete — ' + (payload.summary || payload.status));
     } catch (error) {
       toast('Network error: ' + error.message, true);
     } finally {
-      running--;
       setToolRunning(toolId, false);
     }
   }
@@ -147,83 +322,54 @@
       toast('Active scans ke liye pehle permission tick karo.', true);
       return;
     }
-    const selected = tools.filter((t) => category === 'all' || t.category === category);
+    const selected = tools.filter((item) => category === 'all' || item.category === category);
     for (const tool of selected) {
       await runTool(tool.id);
     }
     toast(category === 'all' ? 'Sab scans complete.' : category + ' scans complete.');
   }
 
-  function makePane(label, text, active) {
-    const pane = document.createElement('div');
-    pane.className = 'pane' + (active ? ' active' : '');
-    pane.dataset.pane = label;
-    const pre = document.createElement('pre');
-    pre.className = 'output';
-    pre.textContent = text || '(empty)';
+  function makePane(name, text, active) {
+    const pane = el('div', 'pane' + (active ? ' active' : ''));
+    pane.dataset.pane = name;
+    const pre = el('pre', 'output', text || '(empty)');
     pane.appendChild(pre);
     return pane;
   }
 
   function renderResults() {
     resultsBox.innerHTML = '';
+    if (!results.length) {
+      const empty = el('div', 'empty-state');
+      empty.appendChild(el('span', 'empty-icon', '🛰️'));
+      empty.appendChild(el('strong', '', 'No scans yet'));
+      empty.appendChild(el('p', '', 'Upar kisi tool par Run dabayein ya batch scan chalayein. Results yahan dikhenge.'));
+      resultsBox.appendChild(empty);
+      updateStats();
+      return;
+    }
 
     results.forEach((result, index) => {
-      const card = document.createElement('article');
-      card.className = 'result-card' + (index === 0 ? ' open' : '');
+      const card = el('article', 'result-card' + (index === 0 ? ' open' : ''));
+      const head = el('div', 'result-head');
+      head.appendChild(el('span', 'status-dot' + (result.status === 'ok' ? '' : ' error')));
+      head.appendChild(el('span', 'result-title', (result.icon || '•') + '  ' + (result.title || result.tool)));
+      head.appendChild(el('span', 'result-meta', result.target + ' · ' + result.duration + 's · ' + (result.engine || 'native')));
+      head.appendChild(el('span', 'chevron', '▶'));
 
-      const head = document.createElement('div');
-      head.className = 'result-head';
-      const dot = document.createElement('span');
-      dot.className = 'status-dot' + (result.status === 'ok' ? '' : ' error');
-      const title = document.createElement('span');
-      title.className = 'result-title';
-      title.textContent = (result.icon || '•') + '  ' + (result.title || result.tool);
-      const meta = document.createElement('span');
-      meta.className = 'result-meta';
-      meta.textContent = result.target + ' · ' + result.duration + 's · ' + (result.engine || 'native');
-      const chevron = document.createElement('span');
-      chevron.className = 'chevron';
-      chevron.textContent = '▶';
-      head.append(dot, title, meta, chevron);
+      const body = el('div', 'result-body');
+      if (result.error) body.appendChild(el('p', 'error-line', '⚠ ' + result.error));
+      if (result.summary) body.appendChild(el('p', 'summary-line', '✦ ' + result.summary));
+      if (result.command) body.appendChild(el('p', 'muted', '$ ' + result.command));
 
-      const body = document.createElement('div');
-      body.className = 'result-body';
-
-      if (result.error) {
-        const errorLine = document.createElement('p');
-        errorLine.className = 'error-line';
-        errorLine.textContent = '⚠ ' + result.error;
-        body.appendChild(errorLine);
-      }
-      if (result.summary) {
-        const summary = document.createElement('p');
-        summary.className = 'summary-line';
-        summary.textContent = '✦ ' + result.summary;
-        body.appendChild(summary);
-      }
-      if (result.command) {
-        const command = document.createElement('p');
-        command.className = 'muted';
-        command.textContent = '$ ' + result.command;
-        body.appendChild(command);
-      }
-
-      const tabs = document.createElement('div');
-      tabs.className = 'tabs';
-      const parsedTab = document.createElement('button');
-      parsedTab.className = 'tab active';
-      parsedTab.textContent = 'Parsed';
+      const tabs = el('div', 'tabs');
+      const parsedTab = el('button', 'tab active', 'Parsed');
       parsedTab.dataset.tab = 'parsed';
-      const rawTab = document.createElement('button');
-      rawTab.className = 'tab';
-      rawTab.textContent = 'Raw output';
+      const rawTab = el('button', 'tab', 'Raw output');
       rawTab.dataset.tab = 'raw';
       tabs.append(parsedTab, rawTab);
 
-      const copy = document.createElement('button');
-      copy.className = 'btn btn-ghost copy-btn';
-      copy.textContent = 'Copy';
+      const copy = el('button', 'btn btn-ghost copy-btn', 'Copy');
       const rawText = result.raw || JSON.stringify(result.data || {}, null, 2);
       copy.addEventListener('click', () => {
         navigator.clipboard.writeText(rawText).then(
@@ -232,25 +378,21 @@
         );
       });
 
-      const parsedPane = makePane('parsed', JSON.stringify(result.data || {}, null, 2), true);
-      const rawPane = makePane('raw', result.raw, false);
-
       tabs.addEventListener('click', (event) => {
         const tab = event.target.closest('[data-tab]');
         if (!tab) return;
-        tabs.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        tabs.querySelectorAll('.tab').forEach((item) => item.classList.remove('active'));
         tab.classList.add('active');
-        body.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
-        body.querySelector('[data-pane="' + tab.dataset.tab + '"]').classList.add('active');
+        body.querySelectorAll('.pane').forEach((pane) => pane.classList.remove('active'));
+        const pane = body.querySelector('[data-pane="' + tab.dataset.tab + '"]');
+        if (pane) pane.classList.add('active');
       });
 
       head.addEventListener('click', () => card.classList.toggle('open'));
-
-      body.append(tabs, copy, parsedPane, rawPane);
+      body.append(tabs, copy, makePane('parsed', JSON.stringify(result.data || {}, null, 2), true), makePane('raw', result.raw, false));
       card.append(head, body);
       resultsBox.appendChild(card);
     });
-
     updateStats();
   }
 
@@ -269,7 +411,7 @@
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = 'recondesk_report.html';
+      anchor.download = 'abidrecon_report.html';
       anchor.click();
       URL.revokeObjectURL(url);
       toast('Report download ho gaya.');
@@ -278,14 +420,23 @@
     }
   }
 
-  grid.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-run]');
-    if (button) runTool(button.dataset.run);
+  /* ------------------------------------------------------------ events */
+  toolGrid.addEventListener('click', (event) => {
+    const details = event.target.closest('[data-details]');
+    if (details) {
+      const id = details.dataset.details;
+      if (expandedCards.has(id)) expandedCards.delete(id);
+      else expandedCards.add(id);
+      renderTools();
+      return;
+    }
+    const run = event.target.closest('[data-run]');
+    if (run) runTool(run.dataset.run);
   });
 
   document.querySelectorAll('#filters .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      document.querySelectorAll('#filters .chip').forEach((c) => c.classList.remove('active'));
+      document.querySelectorAll('#filters .chip').forEach((item) => item.classList.remove('active'));
       chip.classList.add('active');
       filter = chip.dataset.filter;
       renderTools();
@@ -300,7 +451,16 @@
     renderResults();
     toast('Results clear.');
   });
+  $('#refreshEnv').addEventListener('click', () => refreshEnvironment(false));
+  targetInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') runAll('passive');
+  });
 
+  /* -------------------------------------------------------------- init */
+  initNav();
+  renderHero();
   renderTools();
+  renderEnvironment();
   renderResults();
+  refreshEnvironment(true);
 })();

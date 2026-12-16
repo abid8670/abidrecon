@@ -180,8 +180,12 @@ def tool_whois(target, settings):
 def tool_dns(target, settings):
     try:
         name, aliases, ipv4 = socket.gethostbyname_ex(target)
-        infos = socket.getaddrinfo(target, None, socket.AF_INET6)
-        ipv6 = sorted({info[4][0] for info in infos})
+        try:
+            infos = socket.getaddrinfo(target, None, socket.AF_INET6)
+            ipv6 = sorted({info[4][0] for info in infos})
+        except socket.gaierror:
+            # No AAAA records is normal — keep the A records instead of failing.
+            ipv6 = []
         data = {
             "hostname": name,
             "aliases": aliases,
@@ -210,7 +214,7 @@ def _crtsh_subdomains(target, settings):
     response = requests.get(
         "https://crt.sh/",
         params={"q": f"%.{target}", "output": "json"},
-        headers={"User-Agent": "ReconDesk/1.0"},
+        headers={"User-Agent": "AbidRecon/1.0"},
         timeout=settings.request_timeout,
         verify=False,
     )
@@ -295,7 +299,7 @@ def tool_harvester(target, settings):
         page = requests.get(
             "https://html.duckduckgo.com/html/",
             params={"q": f"@{target}"},
-            headers={"User-Agent": "Mozilla/5.0 (compatible; ReconDesk/1.0)"},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; AbidRecon/1.0)"},
             timeout=settings.request_timeout,
         )
         if page.status_code == 200:
@@ -378,7 +382,7 @@ def tool_headers(target, settings):
                 timeout=settings.request_timeout,
                 verify=False,
                 allow_redirects=True,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; ReconDesk/1.0)"},
+                headers={"User-Agent": "Mozilla/5.0 (compatible; AbidRecon/1.0)"},
             )
         except requests.RequestException as exc:
             last_error = exc

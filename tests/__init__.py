@@ -1,1 +1,1 @@
-"""Test package for ReconDesk."""
+"""Test package for AbidRecon."""

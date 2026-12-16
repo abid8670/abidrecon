@@ -1,1 +1,1 @@
-"""ReconDesk — Flask web UI for reconnaissance commands."""
+"""AbidRecon — Flask web UI for reconnaissance commands."""

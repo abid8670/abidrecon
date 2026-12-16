@@ -3,86 +3,425 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ReconDesk — Web Reconnaissance Console</title>
+  <title>AbidRecon — OSINT &amp; Reconnaissance Console by Abid Iqbal</title>
+  <meta name="description" content="AbidRecon by Abid Iqbal is a professional Flask-based OSINT and reconnaissance console with 10 security tools, a live dependency audit, safe fallbacks, process steps and downloadable reports.">
+  <meta name="keywords" content="AbidRecon, Abid Iqbal, abid8670, OSINT, reconnaissance, information gathering, cyber security, information security, ISO 27001, Flask, Python, nmap, subfinder, theHarvester, WHOIS, crt.sh, vulnerability scanning">
+  <meta name="author" content="Abid Iqbal">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0a1018">
+  <link rel="canonical" href="https://github.com/abid8670/abidrecon">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AbidRecon">
+  <meta property="og:title" content="AbidRecon — OSINT &amp; Reconnaissance Console by Abid Iqbal">
+  <meta property="og:description" content="Ten recon tools, a live dependency audit, per-tool install commands, process steps and safe Python fallbacks — built by Abid Iqbal.">
+  <meta property="og:image" content="/static/logo.webp">
+  <meta property="og:url" content="https://github.com/abid8670/abidrecon">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AbidRecon — OSINT &amp; Reconnaissance Console by Abid Iqbal">
+  <meta name="twitter:description" content="Professional browser-based reconnaissance workspace by Abid Iqbal, with live dependency audit and safe fallbacks.">
+  <meta name="twitter:image" content="/static/logo.webp">
+
+  <link rel="icon" type="image/webp" href="/static/logo.webp">
   <link rel="stylesheet" href="/static/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://github.com/abid8670#person",
+        "name": "Abid Iqbal",
+        "alternateName": "abid8670",
+        "jobTitle": "IT Manager & Digital Transformation Consultant",
+        "worksFor": { "@type": "Organization", "name": "Blue Group of Companies" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Lahore", "addressCountry": "PK" },
+        "url": "https://github.com/abid8670",
+        "sameAs": [
+          "https://github.com/abid8670",
+          "https://www.skillfront.com/Badges/57568027990934"
+        ],
+        "knowsAbout": ["Cyber Security", "OSINT", "Information Security", "ISO/IEC 27001", "Flask", "Python", "ERP"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "AbidRecon",
+        "applicationCategory": "SecurityApplication",
+        "applicationSubCategory": "OSINT and Reconnaissance",
+        "operatingSystem": "Windows, Linux, macOS",
+        "description": "Browser-based reconnaissance console with 10 tools, live dependency audit, documented process steps, safe fallbacks and HTML reporting.",
+        "url": "https://github.com/abid8670/abidrecon",
+        "author": { "@id": "https://github.com/abid8670#person" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": "Ping, Traceroute, WHOIS, DNS, crt.sh, subdomain enumeration, email harvesting, port scanning, HTTP headers, aggregated web recon"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-<div class="shell">
+<div class="bg-grid" aria-hidden="true"></div>
 
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">RD</div>
-      <div>
-        <h1>ReconDesk</h1>
-        <p>Reconnaissance Console</p>
+<!-- ============================ NAV ============================ -->
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="nav-brand" href="#home" aria-label="AbidRecon home">
+      <img src="/static/logo.webp" alt="AbidRecon logo">
+      <span class="nav-brand-text"><strong>AbidRecon</strong><small>by Abid Iqbal</small></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#tools">Tools</a>
+      <a href="#environment">Audit</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#console">Console</a>
+      <a href="#about">About</a>
+      <a href="#faq">FAQ</a>
+    </div>
+
+    <a class="btn btn-primary btn-sm nav-cta" href="#console">Launch console <span aria-hidden="true">→</span></a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================ HERO ============================ -->
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> Open-source · Built for authorized testing</div>
+        <h1>Reconnaissance,<br><span class="gradient">beautifully organized.</span></h1>
+        <p class="hero-lead">
+          Ten classic information-gathering utilities — from <code>ping</code> to RED_HAWK-style
+          aggregation — brought into one safe, browser-based workspace. No shell to memorize,
+          no guessing which dependency is missing. Every tool shows its requirements, install
+          commands, fallback engine and exact process steps.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#console">▶ Open the console</a>
+          <a class="btn btn-outline btn-lg" href="#environment">View dependency audit</a>
+        </div>
+
+        <div class="hero-stats" id="heroStats">
+          <div class="hero-stat"><strong id="statToolCount">10</strong><span>recon tools</span></div>
+          <div class="hero-stat"><strong id="statReadyCount">—</strong><span>ready now</span></div>
+          <div class="hero-stat"><strong id="statFallbackCount">—</strong><span>safe fallbacks</span></div>
+          <div class="hero-stat"><strong>0</strong><span>shell injections</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-card">
+          <div class="hero-card-top">
+            <span class="hero-card-dot"></span><span class="hero-card-dot"></span><span class="hero-card-dot"></span>
+            <span class="hero-card-title">abidrecon://live-environment</span>
+          </div>
+          <div class="hero-card-body">
+            <img class="hero-logo" src="/static/logo.webp" alt="">
+            <div class="hero-card-label">LIVE DEPENDENCY AUDIT</div>
+            <div class="mini-terminal">
+              <div><span class="m-key">python</span> <span class="m-val" id="miniPython">detecting…</span></div>
+              <div><span class="m-key">flask</span> <span class="m-ok">installed</span></div>
+              <div><span class="m-key">requests</span> <span class="m-ok">installed</span></div>
+              <div><span class="m-key">nmap</span> <span class="m-warn">fallback → tcp connect</span></div>
+              <div><span class="m-key">subfinder</span> <span class="m-warn">fallback → crt.sh</span></div>
+              <div class="m-line"><span class="m-key">status</span> <span class="m-ok" id="miniStatus">all systems operational</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="float-chip float-chip-a">🔒 shell=False</div>
+        <div class="float-chip float-chip-b">⚡ 10 tools · 1 UI</div>
       </div>
     </div>
+  </section>
 
-    <div class="side-section">
-      <label class="label" for="target">TARGET</label>
-      <input id="target" class="input" type="text" placeholder="example.com" autocomplete="off" spellcheck="false">
-      <p class="hint">Sirf domain ya IP. URL/path/blocked.</p>
+  <!-- ============================ FEATURES ============================ -->
+  <section class="features" id="features">
+    <div class="container feature-grid">
+      <article class="feature">
+        <div class="feature-icon">🛡️</div>
+        <h3>Safe by design</h3>
+        <p>Fixed tool registry, validated targets, <code>shell=False</code>, strict timeouts and an authorization gate for active scans.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">🔍</div>
+        <h3>Dependency transparency</h3>
+        <p>See exactly which binary is installed, where it lives, how to install it, and what fallback runs when it is missing.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">📊</div>
+        <h3>Clean, structured results</h3>
+        <p>Parsed JSON and raw output side by side, copy buttons, filters and a standalone downloadable HTML report.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">🧭</div>
+        <h3>Process, explained</h3>
+        <p>Every tool card carries its numbered execution steps — learn what happens behind each button before you click it.</p>
+      </article>
     </div>
+  </section>
 
-    <label class="consent" for="consent">
-      <input type="checkbox" id="consent">
-      <span>Mujhe is target ko test karne ki ijazat hai / I own this target</span>
-    </label>
-
-    <div class="side-actions">
-      <button id="runPassive" class="btn btn-primary">▶ Run all passive</button>
-      <button id="runActive" class="btn btn-outline">⚡ Run authorized</button>
-    </div>
-
-    <div class="stats">
-      <div><strong id="statDone">0</strong><span>scans</span></div>
-      <div><strong id="statFind">0</strong><span>findings</span></div>
-      <div><strong id="statTime">0s</strong><span>last run</span></div>
-    </div>
-
-    <div class="legal">
-      ⚠️ Sirf apne ya likhit ijazat wale targets par chalayein. Unauthorized scanning illegal hai.
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <div>
-        <h2>Reconnaissance Toolkit</h2>
-        <p>Cheatsheet ke 10 commands — ab browser ke andar, clean results ke saath.</p>
+  <!-- ============================ TOOLS ============================ -->
+  <section class="section" id="tools">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">THE TOOLKIT</span>
+          <h2>Every command, one clean workspace</h2>
+          <p>Click a tool to run it in the console. Expand <strong>Setup &amp; steps</strong> on any card to see exactly how it works.</p>
+        </div>
+        <span class="section-count" id="toolCountLabel">10 tools</span>
       </div>
-      <div class="top-actions">
-        <button id="downloadReport" class="btn btn-ghost">⬇ Download report</button>
-        <button id="clearResults" class="btn btn-ghost">✕ Clear</button>
-      </div>
-    </header>
 
-    <div class="filters" id="filters">
-      <button class="chip active" data-filter="all">All</button>
-      <button class="chip" data-filter="passive">Passive / OSINT</button>
-      <button class="chip" data-filter="active">Active ⚡</button>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="all">All tools</button>
+        <button class="chip" data-filter="passive">Passive / OSINT</button>
+        <button class="chip" data-filter="active">Active ⚡</button>
+      </div>
+
+      <div class="grid" id="toolGrid"></div>
     </div>
+  </section>
 
-    <section class="grid" id="toolGrid"></section>
-
-    <section class="results-section">
-      <div class="results-head">
-        <h3>Results</h3>
-        <span class="muted" id="resultCount">Abhi tak koi scan nahi hua.</span>
+  <!-- ============================ ENVIRONMENT ============================ -->
+  <section class="section section-alt" id="environment">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">LIVE AUDIT</span>
+          <h2>Environment &amp; dependencies</h2>
+          <p>Audited from this machine in real time. “Fallback” means the tool still works through a Python-native engine — it is not unavailable.</p>
+        </div>
+        <button class="btn btn-ghost" id="refreshEnv">↻ Re-run audit</button>
       </div>
-      <div id="results" class="results"></div>
-    </section>
 
-    <footer class="footer">
-      ReconDesk · Built from <a href="https://github.com/farzeen-ali/Reconnaissance-for-Information-Gathering" target="_blank" rel="noreferrer">Reconnaissance Cheatsheet</a>
-      · Educational use only
-    </footer>
-  </main>
-</div>
+      <div class="env-summary" id="envSummary"></div>
+      <div class="env-grid" id="envGrid"></div>
+    </div>
+  </section>
 
-<div id="toast" class="toast"></div>
+  <!-- ============================ ANALYSIS ============================ -->
+  <section class="section" id="analysis">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">FULL ANALYSIS</span>
+          <h2>Why this exists, and what it solves</h2>
+          <p>The same recon workflow used to be ten terminals, ten dependency guesses and ten unreadable outputs. AbidRecon turns it into one auditable console.</p>
+        </div>
+        <span class="section-count" id="auditStamp">Live audit loading…</span>
+      </div>
+
+      <div class="analysis-strip" id="analysisStrip">
+        <div class="analysis-stat"><strong id="analysisPython">—</strong><span>Python runtime</span></div>
+        <div class="analysis-stat"><strong id="analysisReady">—</strong><span>tools ready</span></div>
+        <div class="analysis-stat"><strong id="analysisFallback">—</strong><span>on fallback</span></div>
+        <div class="analysis-stat"><strong id="analysisMissingCount">—</strong><span>binaries absent</span></div>
+        <div class="analysis-stat"><strong id="analysisPlatform">—</strong><span>platform</span></div>
+      </div>
+
+      <div class="analysis-grid">
+        <article class="analysis-card before">
+          <span class="analysis-tag">BEFORE</span>
+          <h3>Scattered &amp; opaque</h3>
+          <ul>
+            <li>Commands typed one by one, syntax from memory</li>
+            <li>No idea which binary is installed or where</li>
+            <li>Raw terminal text, hard to copy or compare</li>
+            <li>No record of what was actually run</li>
+          </ul>
+        </article>
+        <article class="analysis-card after">
+          <span class="analysis-tag">AFTER</span>
+          <h3>One auditable workspace</h3>
+          <ul>
+            <li>Ten fixed tools behind safe buttons</li>
+            <li>Live paths, requirements and install commands</li>
+            <li>Parsed JSON + raw output, copy and export</li>
+            <li>Command line and duration shown on every result</li>
+          </ul>
+        </article>
+        <article class="analysis-card safety">
+          <span class="analysis-tag">SAFETY POSTURE</span>
+          <h3>Guardrails, not just UI</h3>
+          <ul>
+            <li>Bare domain/IP validation rejects injection</li>
+            <li><code>shell=False</code> with argument arrays</li>
+            <li>Timeouts on every process and request</li>
+            <li>Consent checkbox for active scans</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="analysis-note">
+        <strong>Missing binaries are not dead ends.</strong>
+        <span id="missingList">Audit loading…</span>
+        Every fallback is documented in the Environment section above with exact install commands if you prefer the original tools.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONSOLE ============================ -->
+  <section class="section section-alt" id="console">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">THE CONSOLE</span>
+          <h2>Run a scan, see the evidence</h2>
+          <p>Enter a domain or IP you are authorized to test, then run a single tool or a whole batch.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-ghost" id="downloadReport">⬇ Download report</button>
+          <button class="btn btn-ghost" id="clearResults">✕ Clear</button>
+        </div>
+      </div>
+
+      <div class="console-layout">
+        <aside class="console-controls">
+          <label class="label" for="target">TARGET</label>
+          <input id="target" class="input" type="text" placeholder="example.com" autocomplete="off" spellcheck="false">
+          <p class="hint">Bare domain ya IP. URLs, paths aur shell characters reject hote hain.</p>
+
+          <label class="consent" for="consent">
+            <input type="checkbox" id="consent">
+            <span>Mujhe is target ko test karne ki ijazat hai / I own this target</span>
+          </label>
+
+          <div class="side-actions">
+            <button id="runPassive" class="btn btn-primary">▶ Run all passive</button>
+            <button id="runActive" class="btn btn-outline">⚡ Run authorized</button>
+          </div>
+
+          <div class="stats">
+            <div><strong id="statDone">0</strong><span>scans</span></div>
+            <div><strong id="statFind">0</strong><span>findings</span></div>
+            <div><strong id="statTime">0s</strong><span>last run</span></div>
+          </div>
+
+          <div class="legal">
+            ⚠️ Sirf apne ya likhit ijazat wale targets par chalayein. Unauthorized scanning illegal hai.
+          </div>
+        </aside>
+
+        <div class="console-output">
+          <div class="results-head">
+            <h3>Results</h3>
+            <span class="muted" id="resultCount">Abhi tak koi scan nahi hua.</span>
+          </div>
+          <div id="results" class="results"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ABOUT ============================ -->
+  <section class="section" id="about">
+    <div class="container about-grid">
+      <div class="about-copy">
+        <span class="kicker">THE MAKER</span>
+        <h2>Built by <span class="gradient">Abid Iqbal</span>.</h2>
+        <p class="about-role">IT Manager &amp; Digital Transformation Consultant · Cyber Security practitioner · Lahore, Pakistan</p>
+        <p>
+          Abid Iqbal is an IT professional with <strong>6+ years of experience</strong> across digital
+          transformation, infrastructure management and ERP systems. He serves as
+          <strong>Assistant Manager IT &amp; Networks at Blue Group of Companies</strong>, leading
+          server, network, Active Directory and security operations for multiple entities.
+        </p>
+        <p>
+          His cyber security background includes formal training at the
+          <strong>Information Technology University (ITU), Lahore</strong> — Kali Linux, Nmap,
+          Wireshark, Metasploit, Burp Suite and OWASP ZAP — along with <strong>CCNA</strong> and the
+          <strong>ISO/IEC 27001 Information Security Associate™</strong> credential from SkillFront.
+          AbidRecon reflects that blend: practical recon, clear evidence and security-aware design.
+        </p>
+        <div class="about-links">
+          <a class="btn btn-outline btn-sm" href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">View source on GitHub →</a>
+          <a class="btn btn-ghost btn-sm" href="mailto:Abid8670@gmail.com">Email</a>
+          <a class="btn btn-ghost btn-sm" href="https://wa.me/923014671929" target="_blank" rel="noreferrer">WhatsApp</a>
+        </div>
+      </div>
+
+      <aside class="about-card maker-card">
+        <a href="https://www.skillfront.com/Badges/57568027990934" target="_blank" rel="noreferrer">
+          <img class="cert-badge" src="/static/cert-badge.png" alt="SkillFront ISO/IEC 27001 Information Security Associate badge awarded to Abid Iqbal">
+        </a>
+        <h3>Certified &amp; verified</h3>
+        <p class="cert-text">
+          <strong>ISO/IEC 27001 Information Security Associate™</strong><br>
+          SkillFront · Issued 11 Nov 2026 · Lifetime validity<br>
+          Certificate #57568027990934
+        </p>
+        <a class="cert-link" href="https://www.skillfront.com/Badges/57568027990934" target="_blank" rel="noreferrer">Verify official badge ↗</a>
+        <dl>
+          <div><dt>Role</dt><dd>IT Manager · Cyber Security</dd></div>
+          <div><dt>Company</dt><dd>Blue Group of Companies</dd></div>
+          <div><dt>Location</dt><dd>Lahore, Pakistan</dd></div>
+          <div><dt>Experience</dt><dd>6+ years</dd></div>
+          <div><dt>Focus</dt><dd>IT, ERP, AI automation, Security</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ FAQ ============================ -->
+  <section class="section section-alt" id="faq">
+    <div class="container faq-grid">
+      <div class="faq-intro">
+        <span class="kicker">QUESTIONS</span>
+        <h2>Good to know</h2>
+        <p>AbidRecon, dependencies, authorized use and the person behind it — answered briefly.</p>
+        <a class="btn btn-outline btn-sm" href="#console">Try the console →</a>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>Is AbidRecon safe to use?</summary>
+          <p>Yes, within its guardrails. Targets are validated as a bare domain or IP, browser input can never become a shell command, subprocesses use <code>shell=False</code> with timeouts, and active tools require an explicit authorization checkbox. Only test systems you own or have written permission to test.</p>
+        </details>
+        <details>
+          <summary>Do I need nmap, subfinder or theHarvester installed?</summary>
+          <p>No. AbidRecon checks for them at runtime. If present it uses the real binary; if missing it runs a documented Python fallback — TCP connect on a fixed port allowlist, crt.sh certificate transparency, and DuckDuckGo + crt.sh OSINT. The Environment section shows exact install commands if you want the originals.</p>
+        </details>
+        <details>
+          <summary>Which targets can I scan?</summary>
+          <p>A bare domain (example.com) or IP address (192.168.1.1). URLs, paths, spaces and shell characters are rejected by the validator before any tool runs.</p>
+        </details>
+        <details>
+          <summary>Who built AbidRecon?</summary>
+          <p>Abid Iqbal — IT Manager, Digital Transformation Consultant and cyber security practitioner from Lahore, Pakistan. You can find him at <a href="https://github.com/abid8670" target="_blank" rel="noreferrer">github.com/abid8670</a> and verify his SkillFront certification using the badge link above.</p>
+        </details>
+        <details>
+          <summary>Can I export the results?</summary>
+          <p>Yes. “Download report” builds a standalone HTML report with parsed data, raw output, command line, engine and timestamps for every scan in the current session.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/static/logo.webp" alt="">
+      <span>AbidRecon</span>
+    </div>
+    <p>© 2026 <strong>Abid Iqbal</strong> · Authorized testing only · Educational use</p>
+    <div class="footer-links">
+      <a href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="mailto:Abid8670@gmail.com">Email</a>
+      <a href="https://www.skillfront.com/Badges/57568027990934" target="_blank" rel="noreferrer">Certification</a>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script>
   window.RECON_TOOLS = {{ tools | tojson }};
+  window.RECON_ENV = {{ environment | tojson }};
 </script>
 <script src="/static/app.js"></script>
 </body>

@@ -1,9 +1,10 @@
-"""ReconDesk — Flask web UI for the reconnaissance cheatsheet commands."""
+"""AbidRecon — Flask web UI for classic reconnaissance commands."""
 
 from flask import Flask, jsonify, render_template, request, Response
 
 from .config import SETTINGS
 from .engine import TOOLS_BY_ID, run_tool, tool_metadata
+from .environment import environment_report
 from .report import build_html
 from .utils import validate_target
 
@@ -16,6 +17,7 @@ def index():
     return render_template(
         "index.html",
         tools=tool_metadata(),
+        environment=environment_report(),
         settings=SETTINGS,
     )
 
@@ -25,9 +27,14 @@ def api_tools():
     return jsonify(tools=tool_metadata())
 
 
+@app.get("/api/environment")
+def api_environment():
+    return jsonify(environment_report())
+
+
 @app.get("/health")
 def health():
-    return jsonify(status="ok", service="ReconDesk")
+    return jsonify(status="ok", service="AbidRecon")
 
 
 @app.post("/api/scan")
@@ -59,6 +66,27 @@ def api_scan():
     return jsonify(result.to_dict())
 
 
+@app.get("/robots.txt")
+def robots():
+    body = "User-agent: *\nAllow: /\nSitemap: " + request.host_url + "sitemap.xml\n"
+    return Response(body, mimetype="text/plain; charset=utf-8")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    from datetime import datetime
+
+    loc = request.host_url.rstrip("/")
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{loc}/</loc><lastmod>{datetime.now():%Y-%m-%d}</lastmod>"
+        '<changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+        "</urlset>\n"
+    )
+    return Response(body, mimetype="application/xml; charset=utf-8")
+
+
 @app.post("/api/report")
 def api_report():
     payload = request.get_json(silent=True) or {}
@@ -70,7 +98,7 @@ def api_report():
     return Response(
         html,
         mimetype="text/html; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="recondesk_report.html"'},
+        headers={"Content-Disposition": 'attachment; filename="abidrecon_report.html"'},
     )
 
 
