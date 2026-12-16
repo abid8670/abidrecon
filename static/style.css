@@ -284,8 +284,18 @@ code {
 .console-controls, .console-output {
   background: linear-gradient(160deg, var(--panel-2), var(--panel));
   border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+  position: sticky; top: 86px; max-height: calc(100vh - 106px); overflow-y: auto;
+  scrollbar-gutter: stable;
 }
-.console-controls { position: sticky; top: 86px; }
+.console-output::-webkit-scrollbar, .console-controls::-webkit-scrollbar { width: 8px; }
+.console-output::-webkit-scrollbar-thumb, .console-controls::-webkit-scrollbar-thumb {
+  background: #25384a; border-radius: 8px;
+}
+.console-output.result-flash { animation: resultFlash 1.4s ease-out; }
+@keyframes resultFlash {
+  0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); border-color: var(--accent); }
+  100% { box-shadow: 0 0 0 16px rgba(52,211,153,0); border-color: var(--line); }
+}
 .label { font-size: .7rem; letter-spacing: .13em; color: var(--muted); font-weight: 800; }
 .input {
   width: 100%; margin-top: 8px; padding: 11px 13px; border-radius: 9px;
@@ -325,7 +335,11 @@ code {
 }
 .result-head:hover { background: #131e2c; }
 .result-title { font-weight: 800; font-size: .87rem; }
-.result-meta { color: var(--muted); font-size: .72rem; margin-left: auto; text-align: right; }
+.result-head-summary {
+  color: var(--accent); font-size: .72rem; max-width: 240px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.result-meta { color: var(--muted); font-size: .72rem; margin-left: auto; text-align: right; white-space: nowrap; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 .status-dot.error { background: var(--danger); }
 .chevron { color: var(--muted); transition: transform .2s; font-size: .75rem; }
@@ -368,9 +382,21 @@ pre.output {
 .footer-inner p { margin: 0; color: var(--muted); font-size: .78rem; }
 .footer-inner a { font-size: .78rem; font-weight: 700; }
 
-/* ---------------- toast + spinner ---------------- */
+/* ---------------- result shortcut + toast ---------------- */
+.result-dock {
+  position: fixed; right: 24px; bottom: 24px; z-index: 61;
+  display: none; align-items: center; gap: 9px; cursor: pointer;
+  background: var(--accent); color: #04120d; border: 0;
+  padding: 11px 16px; border-radius: 999px; font-size: .8rem; font-weight: 800;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45); transition: transform .2s, box-shadow .2s;
+}
+.result-dock:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(0,0,0,.55); }
+.result-dock.show { display: inline-flex; }
+.result-dock .dock-count {
+  background: rgba(0,0,0,.18); border-radius: 999px; padding: 1px 8px; font-size: .72rem;
+}
 .toast {
-  position: fixed; right: 24px; bottom: 24px; z-index: 60;
+  position: fixed; right: 24px; bottom: 86px; z-index: 60;
   background: #16202e; border: 1px solid var(--line); color: var(--text);
   padding: 12px 16px; border-radius: 10px; font-size: .82rem; box-shadow: var(--shadow);
   opacity: 0; transform: translateY(10px); pointer-events: none; transition: .25s; max-width: 360px;
@@ -389,7 +415,10 @@ pre.output {
   .hero-visual { max-width: 520px; }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
   .console-layout { grid-template-columns: 1fr; }
-  .console-controls { position: static; }
+  .console-controls, .console-output {
+    position: static; max-height: none; overflow: visible;
+  }
+  .result-head-summary { display: none; }
   .about-grid { grid-template-columns: 1fr; }
 }
 /* ---------------- analysis ---------------- */

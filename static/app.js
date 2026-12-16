@@ -14,6 +14,9 @@
   const envGrid = $('#envGrid');
   const envSummary = $('#envSummary');
   const resultsBox = $('#results');
+  const resultsPanel = $('#console .console-output');
+  const resultDock = $('#resultDock');
+  const dockCount = $('#dockCount');
   const targetInput = $('#target');
   const consent = $('#consent');
   const toastBox = $('#toast');
@@ -24,6 +27,14 @@
     toastBox.classList.toggle('error', !!isError);
     toastBox.classList.add('show');
     setTimeout(() => toastBox.classList.remove('show'), 3200);
+  }
+
+  function revealResults() {
+    resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resultsPanel.classList.remove('result-flash');
+    void resultsPanel.offsetWidth;
+    resultsPanel.classList.add('result-flash');
+    setTimeout(() => resultsPanel.classList.remove('result-flash'), 1500);
   }
 
   function targetValue() {
@@ -271,6 +282,8 @@
     $('#resultCount').textContent = results.length
       ? results.length + ' scan result' + (results.length === 1 ? '' : 's')
       : 'Abhi tak koi scan nahi hua.';
+    if (dockCount) dockCount.textContent = String(results.length);
+    if (resultDock) resultDock.classList.toggle('show', results.length > 0);
   }
 
   function setToolRunning(id, active) {
@@ -307,6 +320,7 @@
       }
       results.unshift(payload);
       renderResults();
+      revealResults();
       $('#statTime').textContent = payload.duration + 's';
       toast((tool ? tool.name : toolId) + ' complete — ' + (payload.summary || payload.status));
     } catch (error) {
@@ -354,6 +368,7 @@
       const head = el('div', 'result-head');
       head.appendChild(el('span', 'status-dot' + (result.status === 'ok' ? '' : ' error')));
       head.appendChild(el('span', 'result-title', (result.icon || '•') + '  ' + (result.title || result.tool)));
+      if (result.summary) head.appendChild(el('span', 'result-head-summary', result.summary));
       head.appendChild(el('span', 'result-meta', result.target + ' · ' + result.duration + 's · ' + (result.engine || 'native')));
       head.appendChild(el('span', 'chevron', '▶'));
 
@@ -446,6 +461,7 @@
   $('#runPassive').addEventListener('click', () => runAll('passive'));
   $('#runActive').addEventListener('click', () => runAll('active'));
   $('#downloadReport').addEventListener('click', downloadReport);
+  if (resultDock) resultDock.addEventListener('click', revealResults);
   $('#clearResults').addEventListener('click', () => {
     results.length = 0;
     renderResults();
