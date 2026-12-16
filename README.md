@@ -1,11 +1,20 @@
+<div align="center">
+
+<img src="static/logo.webp" alt="AbidRecon logo" width="180">
+
 # AbidRecon — Flask Web Reconnaissance Console
+
+</div>
 
 A professional, browser-based OSINT / reconnaissance workspace with ten classic
 information-gathering tools. Type a domain, pick a tool, and get clean parsed results
 with a live dependency audit.
 
-**Built by [Abid Iqbal](https://github.com/abid8670)** — IT Manager, Digital Transformation Consultant and Cyber Security practitioner.
-Certified **ISO/IEC 27001 Information Security Associate™** by SkillFront
+**Built by [Abid Iqbal](https://github.com/abid8670)** — Assistant Manager IT & Networks at
+Blue Group of Companies (Khilafat Cola), IT Manager / Digital Transformation Consultant and
+cyber security practitioner from Lahore, Pakistan. 6+ years across infrastructure, ERP/HRMS
+and workflow automation; creator of **Zenora** and **AbidRecon**.
+SkillFront **ISO/IEC 27001 Information Security Associate™**
 ([verifiable badge](https://www.skillfront.com/Badges/57568027990934), certificate no. 57568027990934, issued 2026-11-11, lifetime validity).
 
 > ⚠️ **Authorized testing only.** Active tools (ping, traceroute, port scan)
@@ -102,6 +111,8 @@ Bind address and timeouts can be changed with env vars:
 | `/api/tools` | GET | Tool metadata |
 | `/api/environment` | GET | Live dependency audit (binaries, packages, requirements, steps) |
 | `/health` | GET | Health check |
+| `/robots.txt` | GET | Crawler instructions and sitemap reference |
+| `/sitemap.xml` | GET | Sitemap for search engines |
 | `/api/scan` | POST | `{tool, target, authorized}` → `ToolResult` JSON |
 | `/api/report` | POST | `{results, target}` → standalone HTML report |
 
@@ -114,15 +125,23 @@ python -m unittest discover -s recon_web/tests -t . -v
 
 ## About the maker
 
-**Abid Iqbal** ([@abid8670](https://github.com/abid8670)) — IT Manager & Digital Transformation
-Consultant, cyber security practitioner, Lahore, Pakistan. 6+ years across digital transformation,
-infrastructure management and ERP systems; currently Assistant Manager IT & Networks at
-Blue Group of Companies. Cyber security training at ITU Lahore (Kali Linux, Nmap, Wireshark,
-Metasploit, Burp Suite, OWASP ZAP), CCNA certified, and holder of the SkillFront
-**ISO/IEC 27001 Information Security Associate™** credential
-([verify badge](https://www.skillfront.com/Badges/57568027990934)).
+**Abid Iqbal** ([@abid8670](https://github.com/abid8670)) — Assistant Manager IT & Networks at
+**Blue Group of Companies (Khilafat Cola)** since Oct 2025; IT Manager, Digital Transformation
+Consultant and cyber security practitioner based in **Lahore, Pakistan**. 6+ years spanning
+digital transformation, infrastructure management, ERP/HRMS platforms (SAP Business One, Laravel,
+Zenora) and n8n workflow automation.
 
-Contact: [email](mailto:Abid8670@gmail.com) · [WhatsApp](https://wa.me/923014671929) ·
+Earlier roles: Assistant Manager IT at **Blue Properties.com** (Apr 2023 – Sep 2025), IT Executive
+at **Next Pharmaceutical Product Pvt. Limited** (Dec 2021 – Apr 2023) and IT Officer at
+**AZO Tech** (Aug 2019 – Oct 2021).
+
+**Education & certifications:** BSIT, Global Institute, Lahore (Oct 2015 – Sep 2019); Cyber Security
+Specialist Training, ITU Lahore (Mar 2019 – Aug 2019; Kali Linux, Nmap, Wireshark, Metasploit,
+Burp Suite, OWASP ZAP); CCNA training, Peak Solution College, Lahore (Jul 2015); and the SkillFront
+**ISO/IEC 27001 Information Security Associate™** credential — certificate #57568027990934,
+issued 2026-11-11, lifetime validity ([verify badge](https://www.skillfront.com/Badges/57568027990934)).
+
+Contact: [email](mailto:Abid8670@gmail.com) · [phone / WhatsApp](https://wa.me/923014671929) (+92 301 4671929) ·
 [GitHub](https://github.com/abid8670)
 
 ## Search visibility (SEO)
