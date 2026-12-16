@@ -1,0 +1,53 @@
+"""Downloadable standalone HTML report builder."""
+
+from datetime import datetime
+from html import escape
+from json import dumps
+
+
+def build_html(results, target):
+    cards = []
+    for result in results:
+        data = dumps(result.get("data", {}), indent=2, ensure_ascii=False)
+        status = result.get("status", "ok")
+        color = "#2ecc71" if status == "ok" else "#e74c3c"
+        cards.append(
+            f"""
+        <section class="card">
+          <div class="card-head">
+            <h3>{escape(result.get('title', result.get('tool', '')))}</h3>
+            <span class="pill" style="background:{color}">{escape(status.upper())}</span>
+          </div>
+          <p class="meta">Target: {escape(result.get('target', ''))} &middot;
+             Engine: {escape(result.get('engine', ''))} &middot;
+             {result.get('duration', 0)}s &middot; {escape(result.get('timestamp', ''))}</p>
+          {f"<p class='error'>{escape(result['error'])}</p>" if result.get('error') else ''}
+          <h4>Parsed data</h4>
+          <pre>{escape(data)}</pre>
+          <h4>Raw output</h4>
+          <pre>{escape(result.get('raw', ''))}</pre>
+        </section>"""
+        )
+
+    body = "\n".join(cards) if cards else "<p>No scans in this session.</p>"
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ReconDesk Report - {escape(target or 'session')}</title>
+<style>
+body{{font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;color:#c9d1d9;margin:0;padding:32px}}
+h1{{margin:0 0 8px}} .sub{{color:#8b949e;margin-bottom:28px}}
+.card{{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px;margin-bottom:18px}}
+.card-head{{display:flex;align-items:center;justify-content:space-between}} h3{{margin:0}}
+.pill{{color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px}}
+.meta{{color:#8b949e;font-size:.82rem}}
+.error{{color:#ff7b72}} h4{{margin:14px 0 6px;color:#8b949e;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}}
+pre{{background:#010409;border:1px solid #21262d;border-radius:6px;padding:12px;overflow:auto;
+white-space:pre-wrap;word-break:break-word;font-size:.8rem;color:#a5d6ff;max-height:420px}}
+</style></head><body>
+<h1>ReconDesk Report</h1>
+<div class="sub">Target: {escape(target or '—')} &middot; Generated: {datetime.now():%Y-%m-%d %H:%M:%S}
+&middot; Tools: {len(results)}</div>
+{body}
+<footer style="color:#59636e;font-size:.76rem;margin-top:30px">
+Authorized testing only. ReconDesk is an educational OSINT/recon UI.
+</footer></body></html>"""

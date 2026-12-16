@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReconDesk — Web Reconnaissance Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">RD</div>
+      <div>
+        <h1>ReconDesk</h1>
+        <p>Reconnaissance Console</p>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <label class="label" for="target">TARGET</label>
+      <input id="target" class="input" type="text" placeholder="example.com" autocomplete="off" spellcheck="false">
+      <p class="hint">Sirf domain ya IP. URL/path/blocked.</p>
+    </div>
+
+    <label class="consent" for="consent">
+      <input type="checkbox" id="consent">
+      <span>Mujhe is target ko test karne ki ijazat hai / I own this target</span>
+    </label>
+
+    <div class="side-actions">
+      <button id="runPassive" class="btn btn-primary">▶ Run all passive</button>
+      <button id="runActive" class="btn btn-outline">⚡ Run authorized</button>
+    </div>
+
+    <div class="stats">
+      <div><strong id="statDone">0</strong><span>scans</span></div>
+      <div><strong id="statFind">0</strong><span>findings</span></div>
+      <div><strong id="statTime">0s</strong><span>last run</span></div>
+    </div>
+
+    <div class="legal">
+      ⚠️ Sirf apne ya likhit ijazat wale targets par chalayein. Unauthorized scanning illegal hai.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2>Reconnaissance Toolkit</h2>
+        <p>Cheatsheet ke 10 commands — ab browser ke andar, clean results ke saath.</p>
+      </div>
+      <div class="top-actions">
+        <button id="downloadReport" class="btn btn-ghost">⬇ Download report</button>
+        <button id="clearResults" class="btn btn-ghost">✕ Clear</button>
+      </div>
+    </header>
+
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="passive">Passive / OSINT</button>
+      <button class="chip" data-filter="active">Active ⚡</button>
+    </div>
+
+    <section class="grid" id="toolGrid"></section>
+
+    <section class="results-section">
+      <div class="results-head">
+        <h3>Results</h3>
+        <span class="muted" id="resultCount">Abhi tak koi scan nahi hua.</span>
+      </div>
+      <div id="results" class="results"></div>
+    </section>
+
+    <footer class="footer">
+      ReconDesk · Built from <a href="https://github.com/farzeen-ali/Reconnaissance-for-Information-Gathering" target="_blank" rel="noreferrer">Reconnaissance Cheatsheet</a>
+      · Educational use only
+    </footer>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>
+  window.RECON_TOOLS = {{ tools | tojson }};
+</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
