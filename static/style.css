@@ -516,3 +516,24 @@ table.tool-directory tbody th { font-weight: 600; white-space: nowrap; }
 .faq-item { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
 .faq-item h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
 .faq-item p { margin: 0; color: var(--muted); line-height: 1.65; }
+
+/* ---------------- print / save as PDF (white paper) ---------------- */
+@media print {
+  @page { margin: 14mm; }
+  body, .section, .section-alt, .container {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .site-header, .site-footer, .filters, .console-controls, .top-actions,
+  #resultDock, .toast, .lang-box, .nav-cta, .float-chip, .hero-visual,
+  .about-card, .btn, .section-count, .tool-directory-head .section-count {
+    display: none !important;
+  }
+  h1, h2, h3, h4, h5, h6, th, td, p, li, span, div, a {
+    color: #111 !important;
+  }
+  a { color: #005b64 !important; text-decoration: underline; }
+  pre, code, .table-wrap, .faq-item, .tool-card { background: #fff !important; }
+  .tool-card, .faq-item, .table-wrap { break-inside: avoid; }
+  .tool-directory-head { margin-top: 16px; }
+}
