@@ -21,7 +21,10 @@ from functools import wraps
 import requests
 import urllib3
 
-from .utils import http_url, is_ip, run_command, truncate, whois_query
+try:  # package import (tests, `python -m recon_web.app`)
+    from .utils import http_url, is_ip, run_command, truncate, whois_query
+except ImportError:  # repo-root import (Vercel `api/index.py`)
+    from utils import http_url, is_ip, run_command, truncate, whois_query
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -98,7 +101,7 @@ def tool_ping(target, settings):
     code, out, err, missing = run_command(args, settings.command_timeout)
     if missing:
         return _result("ping", "Ping", target, "active", status="error", engine="binary",
-                       error="ping binary available nahi hai.", command=" ".join(args))
+                       error="ping binary is not available.", command=" ".join(args))
     if code is None:
         return _result("ping", "Ping", target, "active", status="error", engine="binary",
                        error=err, command=" ".join(args))
@@ -130,7 +133,7 @@ def tool_traceroute(target, settings):
     code, out, err, missing = run_command(args, settings.command_timeout)
     if missing:
         return _result("traceroute", "Traceroute", target, "active", status="error", engine="binary",
-                       error="tracert/traceroute installed nahi hai.", command=" ".join(args))
+                       error="tracert/traceroute is not installed.", command=" ".join(args))
     if code is None:
         return _result("traceroute", "Traceroute", target, "active", status="error", engine="binary",
                        error=err, command=" ".join(args))
@@ -151,7 +154,7 @@ def tool_traceroute(target, settings):
 def tool_whois(target, settings):
     if is_ip(target):
         return _result("whois", "WHOIS", target, "passive", status="error",
-                       error="WHOIS domain ke liye hota hai, IP ke liye nahi.")
+                       error="WHOIS is for domains, not IP addresses.")
     try:
         iana = whois_query("whois.iana.org", target, settings.request_timeout)
         referral = re.search(r"(?im)^whois:\s*(\S+)", iana)
@@ -232,7 +235,7 @@ def _crtsh_subdomains(target, settings):
 def tool_crtsh(target, settings):
     if is_ip(target):
         return _result("crt.sh", "crt.sh Subdomains", target, "passive",
-                       status="error", error="crt.sh sirf domains par kaam karta hai.")
+                       status="error", error="crt.sh works with domains only.")
     try:
         subs = _crtsh_subdomains(target, settings)
     except Exception as exc:
@@ -250,7 +253,7 @@ def tool_crtsh(target, settings):
 def tool_subfinder(target, settings):
     if is_ip(target):
         return _result("subfinder", "Subdomain Enum", target, "passive",
-                       status="error", error="Subdomain enumeration domain ke liye hai.")
+                       status="error", error="Subdomain enumeration requires a domain.")
     binary = shutil.which("subfinder")
     command = f"subfinder -d {target} -silent"
     if binary:
@@ -262,13 +265,13 @@ def tool_subfinder(target, settings):
                            raw=out, summary=f"{len(subs)} subdomains (subfinder)")
         err_note = err.strip()
     else:
-        err_note = "subfinder installed nahi hai — crt.sh fallback use ho raha hai."
+        err_note = "subfinder is not installed — using the crt.sh fallback."
 
     try:
         subs = _crtsh_subdomains(target, settings)
     except Exception as exc:
         return _result("subfinder", "Subdomain Enum", target, "passive", status="error",
-                       error=f"{err_note} Fallback bhi fail: {exc}", command=command)
+                       error=f"{err_note} Fallback also failed: {exc}", command=command)
     return _result("subfinder", "Subdomain Enum", target, "passive", engine="fallback",
                    command=command, data={"count": len(subs), "subdomains": subs},
                    raw="\n".join(subs), summary=f"{len(subs)} subdomains (crt.sh fallback)")
@@ -279,7 +282,7 @@ def tool_subfinder(target, settings):
 def tool_harvester(target, settings):
     if is_ip(target):
         return _result("harvester", "theHarvester (OSINT)", target, "passive",
-                       status="error", error="Email harvesting domain ke liye hai.")
+                       status="error", error="Email harvesting requires a domain.")
 
     emails, sources = set(), []
     binary = shutil.which("theHarvester")
@@ -292,7 +295,7 @@ def tool_harvester(target, settings):
             sources.append("theHarvester (bing)")
         raw_binary = out + err
     else:
-        raw_binary = "theHarvester installed nahi hai — public OSINT fallback use ho raha hai.\n"
+        raw_binary = "theHarvester is not installed — using the public OSINT fallback.\n"
 
     # Fallback: public search result pages + certificate transparency hosts.
     try:
@@ -341,7 +344,7 @@ def tool_nmap(target, settings):
                            summary=f"{len(ports)} open ports (nmap)")
         err_note = err.strip() or "nmap exited with an error"
     else:
-        err_note = "nmap installed nahi hai — TCP connect fallback use ho raha hai."
+        err_note = "nmap is not installed — using the TCP connect fallback."
 
     # Safe fallback: TCP connect to a fixed port allowlist, never arbitrary ports.
     open_ports = []
@@ -415,7 +418,7 @@ def tool_redhawk(target, settings):
     """Aggregated web recon — Python-native alternative to RED_HAWK."""
     if is_ip(target):
         return _result("redhawk", "Web Recon (Red Hawk style)", target, "passive",
-                       status="error", error="Aggregated web recon domain ke liye hai.")
+                       status="error", error="Aggregated web recon requires a domain.")
 
     parts = {}
     notes = []
@@ -468,25 +471,25 @@ class ToolSpec:
 
 
 TOOLS = [
-    ToolSpec("ping", "Ping", "📡", "active", "Host up? Latency aur packet loss check karta hai.",
+    ToolSpec("ping", "Ping", "📡", "active", "Checks whether the host is up and reports latency and packet loss.",
              tool_ping, ("network", "connectivity")),
-    ToolSpec("traceroute", "Traceroute", "🛣️", "active", "Target tak poora network path aur hops dikhata hai.",
+    ToolSpec("traceroute", "Traceroute", "🛣️", "active", "Shows the full network path and hops to the target.",
              tool_traceroute, ("network", "path")),
-    ToolSpec("whois", "WHOIS", "📋", "passive", "Domain registration, registrar, expiry aur name servers.",
+    ToolSpec("whois", "WHOIS", "📋", "passive", "Domain registration, registrar, expiry date and name servers.",
              tool_whois, ("osint", "domain")),
-    ToolSpec("dns", "DNS Lookup", "🌐", "passive", "A / AAAA records aur CNAME aliases resolve karta hai.",
+    ToolSpec("dns", "DNS Lookup", "🌐", "passive", "Resolves A / AAAA records and CNAME aliases.",
              tool_dns, ("dns", "osint")),
-    ToolSpec("crtsh", "crt.sh Subdomains", "🔐", "passive", "Public TLS certificate logs se subdomains dhundta hai.",
+    ToolSpec("crtsh", "crt.sh Subdomains", "🔐", "passive", "Finds subdomains from public TLS certificate logs.",
              tool_crtsh, ("subdomain", "osint")),
-    ToolSpec("subfinder", "Subdomain Enum", "🧭", "passive", "Passive sources se subdomains enumerate karta hai.",
+    ToolSpec("subfinder", "Subdomain Enum", "🧭", "passive", "Enumerates subdomains from passive sources.",
              tool_subfinder, ("subdomain", "osint")),
-    ToolSpec("harvester", "theHarvester (OSINT)", "📧", "passive", "Public search se emails aur hosts gather karta hai.",
+    ToolSpec("harvester", "theHarvester (OSINT)", "📧", "passive", "Gathers emails and hosts from public search sources.",
              tool_harvester, ("osint", "emails")),
-    ToolSpec("nmap", "Port Scan (Nmap)", "🔍", "active", "Open ports aur services detect karta hai (permission required).",
+    ToolSpec("nmap", "Port Scan (Nmap)", "🔍", "active", "Detects open ports and services (permission required).",
              tool_nmap, ("network", "ports")),
-    ToolSpec("headers", "HTTP Headers", "🧾", "passive", "Response headers aur missing security headers dikhata hai.",
+    ToolSpec("headers", "HTTP Headers", "🧾", "passive", "Shows response headers and missing security headers.",
              tool_headers, ("web", "fingerprint")),
-    ToolSpec("redhawk", "Web Recon (Red Hawk style)", "🦅", "passive", "Ek click me aggregated web recon report.",
+    ToolSpec("redhawk", "Web Recon (Red Hawk style)", "🦅", "passive", "Aggregated web recon report in one click.",
              tool_redhawk, ("web", "aggregate")),
 ]
 

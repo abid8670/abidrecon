@@ -72,7 +72,7 @@ code {
 .nav { display: flex; align-items: center; gap: 20px; min-height: 68px; }
 .nav-brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .nav-brand:hover { text-decoration: none; }
-.nav-brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+.nav-brand img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
 .nav-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .nav-brand-text strong { font-size: 1rem; letter-spacing: .2px; }
 .nav-brand-text small { color: var(--muted); font-size: .65rem; letter-spacing: .04em; }
@@ -86,6 +86,15 @@ code {
   display: none; margin-left: auto; background: transparent; color: var(--text);
   border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer; font-size: 1rem;
 }
+.lang-box { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+#google_translate_element { display: flex; align-items: center; }
+#google_translate_element select {
+  background: #0d1622; color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px; font-size: .72rem; max-width: 135px; outline: none;
+}
+#google_translate_element select:focus { border-color: var(--accent); }
+.goog-te-banner-frame.skiptranslate { display: none !important; }
+body { top: 0 !important; }
 
 /* ---------------- buttons ---------------- */
 .btn {
@@ -149,7 +158,7 @@ code {
 .hero-card-dot:nth-child(3) { background: var(--accent); }
 .hero-card-title { margin-left: 8px; font-family: ui-monospace, Consolas, monospace; font-size: .7rem; color: var(--muted); }
 .hero-card-body { padding: 26px 26px 22px; text-align: center; }
-.hero-logo { width: 104px; height: 104px; border-radius: 24px; object-fit: cover; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
+.hero-logo { width: 150px; height: 150px; border-radius: 30px; object-fit: cover; box-shadow: 0 16px 44px rgba(0,0,0,.5); }
 .hero-card-label { margin: 16px 0 14px; font-size: .68rem; font-weight: 800; letter-spacing: .18em; color: var(--muted); }
 .mini-terminal {
   text-align: left; background: #060b12; border: 1px solid #1b2837; border-radius: 10px;
@@ -206,10 +215,11 @@ code {
 .tool-card {
   background: linear-gradient(160deg, var(--panel-2), var(--panel));
   border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
-  position: relative; overflow: hidden; transition: .2s;
+  position: relative; overflow: visible; transition: .2s;
 }
 .tool-card::before {
-  content: ''; position: absolute; inset: 0 0 auto 0; height: 2px;
+  content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 2px;
+  border-radius: 2px;
   background: linear-gradient(90deg, var(--accent), transparent); opacity: .6;
 }
 .tool-card.active::before { background: linear-gradient(90deg, var(--warn), transparent); }
@@ -248,6 +258,21 @@ code {
 }
 .detail-row p, .detail-row code { margin: 0; color: var(--muted); line-height: 1.6; word-break: break-word; }
 .detail-row ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: .74rem; line-height: 1.75; }
+.tool-inline-result {
+  margin-top: 14px; padding: 12px 13px; border-radius: 11px;
+  background: #09111a; border: 1px solid rgba(52,211,153,.28);
+}
+.tool-inline-result > summary {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  list-style: none; font-size: .78rem; color: var(--accent);
+}
+.tool-inline-result > summary::-webkit-details-marker { display: none; }
+.inline-result-summary {
+  color: var(--muted); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tool-inline-result .output { margin-top: 8px; max-height: 220px; }
+.inline-raw { margin-top: 8px; }
+.inline-raw summary { cursor: pointer; color: var(--muted); font-size: .72rem; font-weight: 700; }
 
 /* ---------------- environment ---------------- */
 .env-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -378,7 +403,7 @@ pre.output {
 .site-footer { border-top: 1px solid var(--line-soft); background: rgba(8,13,20,.75); padding: 24px 0; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .footer-brand { display: flex; align-items: center; gap: 9px; font-weight: 800; }
-.footer-brand img { width: 28px; height: 28px; border-radius: 7px; }
+.footer-brand img { width: 38px; height: 38px; border-radius: 9px; }
 .footer-inner p { margin: 0; color: var(--muted); font-size: .78rem; }
 .footer-inner a { font-size: .78rem; font-weight: 700; }
 

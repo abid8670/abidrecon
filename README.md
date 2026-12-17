@@ -1,14 +1,17 @@
 <div align="center">
 
-<img src="static/logo.webp" alt="AbidRecon logo" width="180">
+<img src="static/logo.webp" alt="AbidRecon logo" width="280">
 
 # AbidRecon — Flask Web Reconnaissance Console
+
+**OSINT & recon workspace · English UI with Google Translate · inline tool results · HTML + PDF reports · Vercel-ready**
 
 </div>
 
 A professional, browser-based OSINT / reconnaissance workspace with ten classic
 information-gathering tools. Type a domain, pick a tool, and get clean parsed results
-with a live dependency audit.
+with a live dependency audit. Every tool shows its requirements, install commands,
+fallback engine and exact process steps before you run it.
 
 **Built by [Abid Iqbal](https://github.com/abid8670)** — Assistant Manager IT & Networks at
 Blue Group of Companies (Khilafat Cola), IT Manager / Digital Transformation Consultant and
@@ -24,14 +27,69 @@ SkillFront **ISO/IEC 27001 Information Security Associate™**
 ## Features
 
 - **10 recon tools** — passive OSINT and active network checks in one UI.
+- **Results right under the tool** — running a tool from its card renders the latest parsed
+  JSON result inside that same card and auto-scrolls it into view. The console keeps the
+  full session history as well.
+- **HTML + PDF reports** — download a standalone HTML report (`POST /api/report`) or a
+  printable PDF report (`POST /api/report.pdf`, built with `fpdf2`) for the current target
+  and session.
+- **English UI + Google Translate** — all interface text and backend messages are in
+  English, with a language selector (English, Urdu, Hindi, Arabic, Spanish, French, German,
+  Chinese) powered by the official Google Translate widget.
+- **Bigger branding** — the AbidRecon logo is enlarged in the navbar, hero panel, footer and
+  this README.
 - **Live dependency audit** at `/api/environment` — shows the real binary path, requirement,
   Windows/Linux install commands, fallback engine and numbered process steps for every tool.
 - **Deep tool details** — expand "Setup & steps" on any tool card, or read the full
   Environment section for the complete matrix.
 - **Safe by design** — fixed tool registry, validated targets, `shell=False`, timeouts,
-  authorization gate, `textContent` rendering, escaped reports, localhost binding.
-- **Clean output** — parsed JSON and raw text tabs, copy buttons, filters and a
-  standalone downloadable HTML report.
+  authorization gate, `textContent` rendering, escaped reports, localhost binding by default.
+- **Vercel-ready** — includes `vercel.json`, `api/index.py` WSGI entry point, root
+  `requirements.txt` and `.vercelignore`.
+
+## Screenshots
+
+All screenshots below were captured from the running app on `http://127.0.0.1:5000`.
+
+### 1. Landing page — bigger logo, Google Translate selector, live audit preview
+
+![AbidRecon landing page](docs/screenshots/landing.png)
+
+The landing page shows the larger AbidRecon logo in the navbar (52 px), hero panel (150 px)
+and footer (38 px), the Google Translate language dropdown (8 languages), and the live
+dependency audit teaser on the right. The hero buttons jump straight to the console or the
+full dependency audit.
+
+### 2. Tools with inline results
+
+![Tool cards with inline latest result](docs/screenshots/tools-inline-result.png)
+
+Every tool card carries `Setup & steps` (requirement, Windows install, Linux install,
+fallback, numbered process steps) and `Run`. After a tool runs from its card, the latest
+result — status, summary, command line, parsed JSON and collapsible raw output — is rendered
+directly below that card as **Latest result**, and the page scrolls to it automatically.
+The same run is also stored in the console history.
+
+### 3. Live environment & dependency audit
+
+![Environment and dependency audit](docs/screenshots/environment-audit.png)
+
+`environment.py` inspects the machine at runtime and reports the Python version, Python
+package status (Flask, requests, fpdf2, Pillow), tools ready, tools on fallback, audit
+timestamp, and per-tool path / requirement / Windows install / Linux install / fallback /
+process steps. "Fallback" means the tool still works through a Python-native engine — it
+is not unavailable.
+
+### 4. Console results and HTML / PDF report download
+
+![Console with HTML and PDF report buttons](docs/screenshots/console-report.png)
+
+The console lists every scan for the current target with parsed JSON and raw output tabs,
+copy buttons, duration and command line. The target box validates input as a bare domain or
+IP, and active scans require the authorization checkbox. The top-right buttons download an
+**HTML report** (`POST /api/report`) or a **PDF report** (`POST /api/report.pdf`). For this
+screenshot the results panel was temporarily expanded so the report buttons and a result
+card are visible together.
 
 ## Commands implemented
 
@@ -66,18 +124,63 @@ The table below is a snapshot from the development machine (Windows, Python 3.13
 | HTTP headers | `requests` | ✅ `requests` installed | `pip install requests` | HTTPS → HTTP retry |
 | Red Hawk | None extra (PHP not required) | ✅ Native aggregate | Original RED_HAWK needs PHP; this UI does not | Per-section error isolation |
 
-Python packages checked: **Flask ✅, requests ✅, Pillow ✅** (Pillow only used for image inspection during development).
+Python packages checked: **Flask ✅, requests ✅, fpdf2 ✅, Pillow ✅** (Pillow is optional —
+the app only checks it; PDF reports use `fpdf2`).
 Binaries found: `ping`, `tracert`, `curl`. Missing: `traceroute`, `nmap`, `dig`, `whois`,
 `subfinder`, `theHarvester`, `jq`, `php` — none of these block the app because every
 missing binary has either a Python-native implementation or a documented fallback.
 
 ## Install & run
 
+### Requirements
+
+- **Python 3.10+** (tested on Python 3.13.7 on Windows)
+- **Python packages** (installed from `requirements.txt`):
+  - `Flask>=3.0.0` — web framework and JSON API
+  - `requests>=2.31.0` — crt.sh, HTTP headers, OSINT and Red Hawk aggregation
+  - `fpdf2>=2.8.0` — PDF report generation (`POST /api/report.pdf`)
+- **Optional system tools** (only needed if you want the real binaries instead of the
+  built-in Python fallbacks): `ping`, `tracert`/`traceroute`, `dig`, `whois`, `nmap`,
+  `subfinder`, `theHarvester`
+- **Network access** — outbound DNS (UDP/TCP 53), HTTP/HTTPS (80/443) for crt.sh,
+  DuckDuckGo and target web checks, and outbound TCP 43 for WHOIS.
+- **Browser** — a modern browser for the UI; Google Translate is loaded from
+  `translate.google.com` when the online language selector is used.
+
+### Steps (cloned GitHub repo)
+
 ```bash
-cd recon_web
+git clone https://github.com/abid8670/abidrecon.git
+cd abidrecon
+
+# 1. Create and activate a virtual environment
+python -m venv .venv
+# Windows (PowerShell):  .venv\Scripts\Activate.ps1
+# Windows (cmd):         .venv\Scripts\activate.bat
+# Linux / macOS:         source .venv/bin/activate
+
+# 2. Install dependencies
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m recon_web.app
+
+# 3. Run the app
+python app.py
 # open http://127.0.0.1:5000
+```
+
+Alternative run commands from the repo root:
+
+```bash
+flask --app app run --host 127.0.0.1 --port 5000
+```
+
+If the app is inside a parent workspace folder as `recon_web/` (monorepo layout), run it as a
+package instead:
+
+```bash
+python -m recon_web.app
+# or
+flask --app recon_web.app run
 ```
 
 Optional extras (only needed if you want the real binaries instead of fallbacks):
@@ -91,7 +194,80 @@ python -m pip install theHarvester
 
 Bind address and timeouts can be changed with env vars:
 `RECON_HOST`, `RECON_PORT`, `RECON_REQUEST_TIMEOUT`, `RECON_COMMAND_TIMEOUT`,
-`RECON_MAX_SUBDOMAINS`, `RECON_SCAN_THREADS`.
+`RECON_MAX_SUBDOMAINS`, `RECON_SCAN_THREADS`, `RECON_DEBUG`.
+
+## Vercel deployment
+
+The repository is prepared for Vercel's Python serverless runtime. Files added for Vercel:
+
+| File | Purpose |
+|---|---|
+| `vercel.json` | Builds `api/index.py` with `@vercel/python`, includes `templates/**` and `static/**`, routes all requests to `api/index.py`, sets `maxDuration: 60` |
+| `api/index.py` | WSGI entry point. Vercel looks for the callable named `app`; this file imports it from the repo-root `app.py` |
+| `requirements.txt` | Root-level Python dependencies installed automatically by Vercel (`Flask`, `requests`, `fpdf2`) |
+| `.vercelignore` | Keeps caches, tests, virtualenvs and `.env` out of the deployment |
+
+The app files use dual imports (`try: from .engine ... except ImportError: from engine ...`)
+so the same code works both as `recon_web.*` and as the repo-root Vercel entry point.
+
+### Option A — Vercel CLI (recommended)
+
+```bash
+# 1. Install the CLI (Node.js required)
+npm install -g vercel
+
+# 2. Log in once (opens the browser) — or set a valid VERCEL_TOKEN for CI
+vercel login
+
+# 3. Deploy from the repository root (the folder containing vercel.json)
+cd abidrecon
+vercel          # creates a preview deployment
+vercel --prod   # promotes to production
+```
+
+If you use a token instead of interactive login:
+
+```bash
+export VERCEL_TOKEN=your_token_here        # PowerShell: $env:VERCEL_TOKEN="your_token_here"
+vercel --prod --token "$VERCEL_TOKEN"
+```
+
+> Do not commit `VERCEL_TOKEN` or any `.env` file. If CLI login reports an invalid token,
+> run `vercel login` again to generate a fresh session.
+
+### Option B — Vercel Dashboard (GitHub import)
+
+1. Push this repository to GitHub and open <https://vercel.com/new>.
+2. Import `abid8670/abidrecon`.
+3. Framework preset: **Other**; Root Directory: `./`; no build command is needed.
+4. Deploy. Vercel installs `requirements.txt` and uses `vercel.json` automatically.
+
+You can also test the serverless entry locally from the repo root:
+
+```bash
+python -c "from api.index import app; print(app.name)"   # should print: app
+```
+
+### What works on Vercel — and platform limits
+
+- **Works online:** the full UI, live dependency audit, Google Translate selector, DNS
+  lookup, crt.sh subdomains, HTTP headers, Red Hawk aggregation, HTML and PDF reports,
+  and the Python fallback engines for subdomain enumeration, OSINT harvesting and port
+  scanning.
+- **Binaries are not installed on Vercel:** `ping`, `tracert`, `nmap`, `subfinder`,
+  `theHarvester`, `dig` and `whois` binaries are absent in the serverless runtime. The app
+  detects this and uses its documented fallbacks (TCP connect scan on the fixed port
+  allowlist, crt.sh, DuckDuckGo + crt.sh). Ping/traceroute active tools need their OS
+  binary and will report a clear error on Vercel instead of running.
+- **WHOIS over TCP 43:** some serverless platforms block outbound port 43. If it is blocked,
+  the WHOIS tool returns a network error; DNS, HTTP and crt.sh tools continue to work.
+- **Time limit:** `vercel.json` sets `maxDuration: 60` seconds. Very large batch scans can
+  hit the platform limit; run tools individually if a batch times out.
+- **No persistence:** scan results stay in the browser session and reports are generated
+  in memory per request. Nothing is stored server-side.
+- **Outbound internet required:** crt.sh, DuckDuckGo, target web requests and Google
+  Translate are external services; if they are unreachable the affected tool shows an
+  error while the rest of the app keeps working.
 
 ## Safety design
 
@@ -114,14 +290,22 @@ Bind address and timeouts can be changed with env vars:
 | `/robots.txt` | GET | Crawler instructions and sitemap reference |
 | `/sitemap.xml` | GET | Sitemap for search engines |
 | `/api/scan` | POST | `{tool, target, authorized}` → `ToolResult` JSON |
-| `/api/report` | POST | `{results, target}` → standalone HTML report |
+| `/api/report` | POST | `{results, target}` → standalone HTML report download |
+| `/api/report.pdf` | POST | `{results, target}` → printable PDF report download (`fpdf2`) |
 
 ## Tests
 
 ```bash
-# from the workspace root
+# from the cloned repository root
+python -m unittest discover -s tests -t . -v
+
+# from a parent workspace where the repo folder is named recon_web/
 python -m unittest discover -s recon_web/tests -t . -v
 ```
+
+Tests cover target validation, the fixed tool registry, the dependency-audit matrix,
+the homepage SEO/brand/PDF/translate hooks, the PDF report endpoint and the presence of
+the Vercel deployment files.
 
 ## About the maker
 

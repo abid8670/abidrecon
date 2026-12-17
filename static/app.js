@@ -45,7 +45,7 @@
     if (!targetValue()) {
       $('#console').scrollIntoView({ behavior: 'smooth', block: 'start' });
       targetInput.focus({ preventScroll: true });
-      toast('Pehle target likho (e.g. example.com).', true);
+      toast('Enter a target first (e.g. example.com).', true);
       return false;
     }
     return true;
@@ -136,6 +136,41 @@
     return list;
   }
 
+  function inlineResult(result) {
+    const box = el('details', 'tool-inline-result');
+    box.open = true;
+    const summary = el('summary', 'inline-result-head');
+    summary.appendChild(el('span', 'status-dot' + (result.status === 'ok' ? '' : ' error')));
+    summary.appendChild(el('strong', '', 'Latest result'));
+    if (result.summary) summary.appendChild(el('span', 'inline-result-summary', result.summary));
+    box.appendChild(summary);
+    if (result.error) box.appendChild(el('p', 'error-line', '⚠ ' + result.error));
+    if (result.command) box.appendChild(el('p', 'muted', '$ ' + result.command));
+    box.appendChild(el('pre', 'output', JSON.stringify(result.data || {}, null, 2)));
+    if (result.raw) {
+      const raw = el('details', 'inline-raw');
+      raw.appendChild(el('summary', '', 'Raw output'));
+      raw.appendChild(el('pre', 'output', result.raw));
+      box.appendChild(raw);
+    }
+    return box;
+  }
+
+  function revealInlineResult(toolId) {
+    const card = toolGrid.querySelector('[data-tool="' + toolId + '"]');
+    const box = card && card.querySelector('.tool-inline-result');
+    if (!box) return;
+    // Scroll the window directly: the tool card clips overflow, so scrollIntoView()
+    // can scroll the card itself instead of the page.
+    requestAnimationFrame(() => {
+      const header = document.querySelector('.site-header');
+      const headerH = header ? header.getBoundingClientRect().height : 0;
+      const rect = box.getBoundingClientRect();
+      const top = window.scrollY + rect.top - headerH - 20;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+  }
+
   function renderTools() {
     toolGrid.innerHTML = '';
     const visible = tools.filter((tool) => filter === 'all' || tool.category === filter);
@@ -190,6 +225,8 @@
       }
 
       card.append(top, desc, envLine, foot, details);
+      const latest = results.find((item) => item.tool === tool.id);
+      if (latest) card.appendChild(inlineResult(latest));
       toolGrid.appendChild(card);
     });
   }
@@ -207,7 +244,7 @@
     envGrid.innerHTML = '';
     if (!env) {
       envSummary.appendChild(envStat('Audit', 'unavailable', 'warn'));
-      envGrid.appendChild(el('p', 'empty-env', 'Environment audit load nahi hua.'));
+      envGrid.appendChild(el('p', 'empty-env', 'Environment audit could not be loaded.'));
       return;
     }
 
@@ -281,7 +318,7 @@
     $('#statFind').textContent = String(findings);
     $('#resultCount').textContent = results.length
       ? results.length + ' scan result' + (results.length === 1 ? '' : 's')
-      : 'Abhi tak koi scan nahi hua.';
+      : 'No scans yet.';
     if (dockCount) dockCount.textContent = String(results.length);
     if (resultDock) resultDock.classList.toggle('show', results.length > 0);
   }
@@ -293,12 +330,12 @@
     button.textContent = active ? 'Running…' : 'Run';
   }
 
-  async function runTool(toolId) {
+  async function runTool(toolId, source) {
     if (!requireTarget()) return;
     const tool = tools.find((item) => item.id === toolId);
     if (tool && tool.category === 'active' && !consent.checked) {
       $('#console').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast('Active tool chalane ke liye permission checkbox tick karo.', true);
+      toast('Tick the permission checkbox to run an active tool.', true);
       return;
     }
 
@@ -315,12 +352,14 @@
       });
       const payload = await response.json();
       if (!response.ok) {
-        toast(payload.error || 'Scan fail ho gaya.', true);
+        toast(payload.error || 'Scan failed.', true);
         return;
       }
       results.unshift(payload);
       renderResults();
-      revealResults();
+      renderTools();
+      if (source === 'card') revealInlineResult(toolId);
+      else revealResults();
       $('#statTime').textContent = payload.duration + 's';
       toast((tool ? tool.name : toolId) + ' complete — ' + (payload.summary || payload.status));
     } catch (error) {
@@ -330,17 +369,17 @@
     }
   }
 
-  async function runAll(category) {
+  async function runAll(category, source) {
     if (!requireTarget()) return;
     if (category === 'active' && !consent.checked) {
-      toast('Active scans ke liye pehle permission tick karo.', true);
+      toast('Tick the permission checkbox before running active scans.', true);
       return;
     }
     const selected = tools.filter((item) => category === 'all' || item.category === category);
     for (const tool of selected) {
-      await runTool(tool.id);
+      await runTool(tool.id, source || 'console');
     }
-    toast(category === 'all' ? 'Sab scans complete.' : category + ' scans complete.');
+    toast(category === 'all' ? 'All scans complete.' : category + ' scans complete.');
   }
 
   function makePane(name, text, active) {
@@ -357,7 +396,7 @@
       const empty = el('div', 'empty-state');
       empty.appendChild(el('span', 'empty-icon', '🛰️'));
       empty.appendChild(el('strong', '', 'No scans yet'));
-      empty.appendChild(el('p', '', 'Upar kisi tool par Run dabayein ya batch scan chalayein. Results yahan dikhenge.'));
+      empty.appendChild(el('p', '', 'Click Run on any tool above or start a batch scan. Results will appear here.'));
       resultsBox.appendChild(empty);
       updateStats();
       return;
@@ -411,28 +450,44 @@
     updateStats();
   }
 
-  async function downloadReport() {
+  async function downloadReportFile(endpoint, filename, label) {
     if (!results.length) {
-      toast('Report ke liye pehle koi scan chalayein.', true);
+      toast('Run a scan before downloading a report.', true);
       return;
     }
     try {
-      const response = await fetch('/api/report', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ results: results, target: targetValue() }),
       });
+      if (!response.ok) {
+        let message = 'HTTP ' + response.status;
+        try {
+          const data = await response.json();
+          if (data && data.error) message = data.error;
+        } catch (ignored) { /* keep HTTP status */ }
+        throw new Error(message);
+      }
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = 'abidrecon_report.html';
+      anchor.download = filename;
       anchor.click();
       URL.revokeObjectURL(url);
-      toast('Report download ho gaya.');
+      toast(label + ' downloaded.');
     } catch (error) {
-      toast('Report fail: ' + error.message, true);
+      toast(label + ' failed: ' + error.message, true);
     }
+  }
+
+  function downloadReport() {
+    return downloadReportFile('/api/report', 'abidrecon_report.html', 'HTML report');
+  }
+
+  function downloadPdfReport() {
+    return downloadReportFile('/api/report.pdf', 'abidrecon_report.pdf', 'PDF report');
   }
 
   /* ------------------------------------------------------------ events */
@@ -446,7 +501,7 @@
       return;
     }
     const run = event.target.closest('[data-run]');
-    if (run) runTool(run.dataset.run);
+    if (run) runTool(run.dataset.run, 'card');
   });
 
   document.querySelectorAll('#filters .chip').forEach((chip) => {
@@ -458,18 +513,20 @@
     });
   });
 
-  $('#runPassive').addEventListener('click', () => runAll('passive'));
-  $('#runActive').addEventListener('click', () => runAll('active'));
+  $('#runPassive').addEventListener('click', () => runAll('passive', 'console'));
+  $('#runActive').addEventListener('click', () => runAll('active', 'console'));
   $('#downloadReport').addEventListener('click', downloadReport);
+  $('#downloadPdf').addEventListener('click', downloadPdfReport);
   if (resultDock) resultDock.addEventListener('click', revealResults);
   $('#clearResults').addEventListener('click', () => {
     results.length = 0;
     renderResults();
-    toast('Results clear.');
+    renderTools();
+    toast('Results cleared.');
   });
   $('#refreshEnv').addEventListener('click', () => refreshEnvironment(false));
   targetInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') runAll('passive');
+    if (event.key === 'Enter') runAll('passive', 'console');
   });
 
   /* -------------------------------------------------------------- init */

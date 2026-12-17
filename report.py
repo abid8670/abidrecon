@@ -1,8 +1,10 @@
-"""Downloadable standalone HTML report builder."""
+"""Downloadable standalone HTML and PDF report builders."""
 
 from datetime import datetime
 from html import escape
 from json import dumps
+
+from fpdf import FPDF
 
 
 def build_html(results, target):
@@ -51,3 +53,92 @@ white-space:pre-wrap;word-break:break-word;font-size:.8rem;color:#a5d6ff;max-hei
 <footer style="color:#59636e;font-size:.76rem;margin-top:30px">
 Authorized testing only. AbidRecon is an educational OSINT/recon UI.
 </footer></body></html>"""
+
+
+def _pdf_safe(value):
+    """Core PDF fonts are Latin-1; replace unsupported characters cleanly."""
+    return str(value or "").encode("latin-1", "replace").decode("latin-1")
+
+
+def build_pdf(results, target):
+    """Build a compact, printable PDF report for one target/session."""
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=14)
+    pdf.add_page()
+
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.set_text_color(15, 23, 32)
+    pdf.cell(0, 10, "AbidRecon Report", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "", 9)
+    pdf.set_text_color(90, 100, 110)
+    pdf.multi_cell(
+        0,
+        5,
+        _pdf_safe(
+            f"Target: {target or '-'}  |  Generated: {datetime.now():%Y-%m-%d %H:%M:%S}"
+            f"  |  Tools: {len(results)}"
+        ),
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    pdf.ln(3)
+    pdf.set_draw_color(210, 218, 226)
+    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    pdf.ln(4)
+
+    if not results:
+        pdf.set_font("Helvetica", "", 10)
+        pdf.multi_cell(0, 6, "No scans in this session.", new_x="LMARGIN", new_y="NEXT")
+
+    for index, result in enumerate(results, 1):
+        status = str(result.get("status", "ok")).upper()
+        title = _pdf_safe(result.get("title", result.get("tool", "")))
+        meta = _pdf_safe(
+            f"Target: {result.get('target', '')}  |  Engine: {result.get('engine', '')}"
+            f"  |  Duration: {result.get('duration', 0)}s  |  {result.get('timestamp', '')}"
+        )
+
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_text_color(15, 23, 32)
+        pdf.multi_cell(0, 6, f"{index}. {title}  [{status}]", new_x="LMARGIN", new_y="NEXT")
+
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(90, 100, 110)
+        pdf.multi_cell(0, 4.5, meta, new_x="LMARGIN", new_y="NEXT")
+
+        if result.get("error"):
+            pdf.set_text_color(180, 35, 45)
+            pdf.multi_cell(0, 4.5, _pdf_safe("Error: " + str(result["error"])), new_x="LMARGIN", new_y="NEXT")
+        if result.get("summary"):
+            pdf.set_text_color(20, 120, 85)
+            pdf.multi_cell(0, 4.5, _pdf_safe("Summary: " + str(result["summary"])), new_x="LMARGIN", new_y="NEXT")
+
+        pdf.set_font("Courier", "", 7.2)
+        pdf.set_text_color(30, 40, 50)
+        parsed = dumps(result.get("data", {}), indent=2, ensure_ascii=True)
+        pdf.multi_cell(0, 3.8, _pdf_safe("Parsed data:\n" + parsed[:4000]), new_x="LMARGIN", new_y="NEXT")
+
+        raw = str(result.get("raw", "") or "")
+        if raw:
+            pdf.ln(1)
+            pdf.set_font("Courier", "", 6.8)
+            pdf.set_text_color(70, 80, 90)
+            pdf.multi_cell(0, 3.5, _pdf_safe("Raw output:\n" + raw[:3000]), new_x="LMARGIN", new_y="NEXT")
+
+        pdf.ln(3)
+        pdf.set_draw_color(225, 230, 235)
+        pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+        pdf.ln(4)
+
+    pdf.set_font("Helvetica", "", 7.5)
+    pdf.set_text_color(110, 118, 128)
+    pdf.multi_cell(
+        0,
+        4,
+        "Authorized testing only. AbidRecon is an educational OSINT/recon UI. "
+        "Only scan systems you own or have written permission to test.",
+        new_x="LMARGIN",
+        new_y="NEXT",
+    )
+    return bytes(pdf.output())

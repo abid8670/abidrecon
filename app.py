@@ -2,11 +2,18 @@
 
 from flask import Flask, jsonify, render_template, request, Response
 
-from .config import SETTINGS
-from .engine import TOOLS_BY_ID, run_tool, tool_metadata
-from .environment import environment_report
-from .report import build_html
-from .utils import validate_target
+try:  # package import (tests, `python -m recon_web.app`)
+    from .config import SETTINGS
+    from .engine import TOOLS_BY_ID, run_tool, tool_metadata
+    from .environment import environment_report
+    from .report import build_html, build_pdf
+    from .utils import validate_target
+except ImportError:  # repo-root import (Vercel `api/index.py`)
+    from config import SETTINGS
+    from engine import TOOLS_BY_ID, run_tool, tool_metadata
+    from environment import environment_report
+    from report import build_html, build_pdf
+    from utils import validate_target
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -99,6 +106,24 @@ def api_report():
         html,
         mimetype="text/html; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="abidrecon_report.html"'},
+    )
+
+
+@app.post("/api/report.pdf")
+def api_report_pdf():
+    payload = request.get_json(silent=True) or {}
+    results = payload.get("results") or []
+    target = str(payload.get("target", ""))
+    if not isinstance(results, list):
+        return jsonify(error="results must be a list"), 400
+    try:
+        pdf = build_pdf(results[:100], target)
+    except Exception as exc:
+        return jsonify(error=f"PDF generation failed: {exc}"), 500
+    return Response(
+        pdf,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="abidrecon_report.pdf"'},
     )
 
 

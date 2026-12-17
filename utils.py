@@ -19,11 +19,11 @@ def validate_target(value):
     """
     target = (value or "").strip().lower().rstrip(".")
     if not target:
-        raise ValueError("Target khali hai — domain ya IP likho.")
+        raise ValueError("Target is empty — enter a domain or IP address.")
     if len(target) > 253:
-        raise ValueError("Target bahut lamba hai.")
+        raise ValueError("Target is too long.")
     if not SAFE_CHARS_RE.fullmatch(target):
-        raise ValueError("Sirf domain ya IP allowed hai (URL/path/shell characters nahi).")
+        raise ValueError("Only a bare domain or IP is allowed (no URL, path or shell characters).")
     try:
         ipaddress.ip_address(target)
         return target
@@ -31,7 +31,7 @@ def validate_target(value):
         pass
     if DOMAIN_RE.fullmatch(target):
         return target
-    raise ValueError("Valid domain (example.com) ya IP address likho.")
+    raise ValueError("Enter a valid domain (example.com) or IP address.")
 
 
 def is_ip(target):

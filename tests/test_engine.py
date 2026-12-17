@@ -1,10 +1,20 @@
 """Unit tests for validation and the tool registry."""
 
+import sys
 import unittest
+from pathlib import Path
 
-from recon_web.config import SETTINGS
-from recon_web.engine import TOOLS_BY_ID, tool_metadata
-from recon_web.utils import is_ip, validate_target
+try:  # package import when run from the parent workspace
+    from recon_web.config import SETTINGS
+    from recon_web.engine import TOOLS_BY_ID, tool_metadata
+    from recon_web.utils import is_ip, validate_target
+except ImportError:  # repo-root import (cloned GitHub repo / Vercel)
+    ROOT = Path(__file__).resolve().parents[1]
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from config import SETTINGS
+    from engine import TOOLS_BY_ID, tool_metadata
+    from utils import is_ip, validate_target
 
 
 class TestValidation(unittest.TestCase):
