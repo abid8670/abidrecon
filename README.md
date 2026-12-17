@@ -22,7 +22,7 @@ passive tools, reports and the Python fallback engines work online — see
 
 **Built by [Abid Iqbal](https://github.com/abid8670)** — Assistant Manager IT & Networks at
 Blue Group of Companies (Khilafat Cola), IT Manager / Digital Transformation Consultant and
-cyber security practitioner from Lahore, Pakistan. 6+ years across infrastructure, ERP/HRMS
+cyber security practitioner from Lahore, Pakistan. 7+ years across infrastructure, ERP/HRMS
 and workflow automation; creator of **Zenora** and **AbidRecon**.
 SkillFront **ISO/IEC 27001 Information Security Associate™**
 ([verifiable badge](https://www.skillfront.com/Badges/57568027990934), certificate no. 57568027990934, issued 2026-11-11, lifetime validity).
@@ -346,6 +346,14 @@ python -c "from api.index import app; print(app.name)"   # should print: app
   Translate are external services; if they are unreachable the affected tool shows an
   error while the rest of the app keeps working.
 
+## SEO & AI discovery
+
+- Server-rendered content (tool directory, FAQ, about) so search engines and AI crawlers can read it without running JavaScript.
+- Canonical URL, Open Graph/Twitter cards with absolute image URLs, and a descriptive meta title/description.
+- JSON-LD: `Person`, `SoftwareApplication` (feature list) and `FAQPage` (4 questions).
+- `robots.txt` + `sitemap.xml`, `/llms.txt` for LLM crawlers, and `/api/tools` / `/api/environment` for machine-readable data.
+- Semantic table of all 10 tools with categories, plain-English descriptions and setup links.
+
 ## Safety design
 
 - Target is validated to a **bare domain or IP** — URLs, paths and shell
@@ -393,7 +401,7 @@ PDF report endpoints, and the Vercel deployment files and `vercel.json` configur
 
 **Abid Iqbal** ([@abid8670](https://github.com/abid8670)) — Assistant Manager IT & Networks at
 **Blue Group of Companies (Khilafat Cola)** since Oct 2025; IT Manager, Digital Transformation
-Consultant and cyber security practitioner based in **Lahore, Pakistan**. 6+ years spanning
+Consultant and cyber security practitioner based in **Lahore, Pakistan**. 7+ years spanning
 digital transformation, infrastructure management, ERP/HRMS platforms (SAP Business One, Laravel,
 Zenora) and n8n workflow automation.
 
