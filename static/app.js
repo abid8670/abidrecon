@@ -4,15 +4,11 @@
   'use strict';
 
   const tools = window.RECON_TOOLS || [];
-  let env = window.RECON_ENV || null;
   const results = [];
-  const expandedCards = new Set();
   let filter = 'all';
 
   const $ = (selector) => document.querySelector(selector);
   const toolGrid = $('#toolGrid');
-  const envGrid = $('#envGrid');
-  const envSummary = $('#envSummary');
   const resultsBox = $('#results');
   const resultsPanel = $('#console .console-output');
   const resultDock = $('#resultDock');
@@ -51,10 +47,6 @@
     return true;
   }
 
-  function envFor(toolId) {
-    return (env && env.tools ? env.tools : []).find((item) => item.tool === toolId) || null;
-  }
-
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -66,48 +58,10 @@
     return el('span', 'badge ' + className, text);
   }
 
-  /* ------------------------------------------------------- hero + nav */
-  function renderHero() {
-    if (!env) return;
-    const summary = env.summary || {};
-    $('#statToolCount').textContent = String(summary.total || tools.length);
-    $('#statReadyCount').textContent = String(summary.ready ?? '—');
-    $('#statFallbackCount').textContent = String(summary.fallback ?? '—');
-    $('#miniPython').textContent = 'v' + (env.python || '?');
-    $('#miniStatus').textContent = summary.fallback
-      ? summary.fallback + ' tools in fallback mode'
-      : 'all tools ready';
-    renderAnalysis();
-  }
-
-  function renderAnalysis() {
-    if (!env) return;
-    const allTools = env.tools || [];
-    const missing = [];
-    const seen = new Set();
-    allTools.forEach((item) => {
-      (item.missing || []).forEach((name) => {
-        const key = name.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          missing.push(name);
-        }
-      });
-    });
-    $('#analysisPython').textContent = 'v' + (env.python || '?');
-    $('#analysisReady').textContent = String((env.summary || {}).ready ?? '—');
-    $('#analysisFallback').textContent = String((env.summary || {}).fallback ?? '—');
-    $('#analysisMissingCount').textContent = String(missing.length);
-    $('#analysisPlatform').textContent = (env.platform || 'unknown').split(' ').slice(0, 2).join(' ');
-    $('#auditStamp').textContent = 'Audited ' + (env.generated_at || 'just now');
-    $('#missingList').textContent = missing.length
-      ? ' On this machine, ' + missing.join(', ') + ' are absent — '
-      : ' All optional binaries are present. ';
-  }
-
   function initNav() {
     const toggle = $('#navToggle');
     const links = $('#navLinks');
+    if (!toggle || !links) return;
     toggle.addEventListener('click', () => {
       const open = links.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));
@@ -123,19 +77,6 @@
   }
 
   /* ------------------------------------------------------- tool cards */
-  function detailRow(title, value, isCode) {
-    const row = el('div', 'detail-row');
-    row.appendChild(el('h5', '', title));
-    row.appendChild(isCode ? el('code', '', value) : el('p', '', value));
-    return row;
-  }
-
-  function stepsList(steps) {
-    const list = el('ol', '');
-    (steps || []).forEach((step) => list.appendChild(el('li', '', step)));
-    return list;
-  }
-
   function inlineResult(result) {
     const box = el('details', 'tool-inline-result');
     box.open = true;
@@ -160,8 +101,7 @@
     const card = toolGrid.querySelector('[data-tool="' + toolId + '"]');
     const box = card && card.querySelector('.tool-inline-result');
     if (!box) return;
-    // Scroll the window directly: the tool card clips overflow, so scrollIntoView()
-    // can scroll the card itself instead of the page.
+    // Scroll the window directly so the result is visible right under the card.
     requestAnimationFrame(() => {
       const header = document.querySelector('.site-header');
       const headerH = header ? header.getBoundingClientRect().height : 0;
@@ -177,134 +117,32 @@
     $('#toolCountLabel').textContent = visible.length + ' tool' + (visible.length === 1 ? '' : 's');
 
     visible.forEach((tool) => {
-      const info = envFor(tool.id);
       const card = el('article', 'tool-card ' + tool.category);
       card.dataset.tool = tool.id;
-      if (expandedCards.has(tool.id)) card.classList.add('expanded');
 
       const top = el('div', 'tool-top');
       top.appendChild(el('div', 'tool-icon', tool.icon));
       top.appendChild(el('div', 'tool-name', tool.name));
       const badges = el('div', 'tool-badges');
       badges.appendChild(badge(tool.category, tool.category.toUpperCase()));
-      badges.appendChild(badge(info ? info.status : 'fallback', info ? info.status.toUpperCase() : 'UNKNOWN'));
       top.appendChild(badges);
 
       const desc = el('p', 'tool-desc', tool.description);
 
-      const envLine = el('div', 'tool-env-line');
-      const envStrong = el('strong', '', info && info.status === 'ready' ? 'Ready' : 'Fallback');
-      envLine.append(envStrong, document.createTextNode(
-        ' · ' + (info && info.path ? info.path : (info ? info.mode + ' engine' : 'not audited'))
-      ));
-
       const foot = el('div', 'tool-foot');
-      const tagBox = el('div', 'tags');
-      (tool.tags || []).forEach((tag) => tagBox.appendChild(el('span', 'tag', tag)));
+      const link = el('a', 'tool-link', 'Setup details');
+      link.href = '/setup#tool-' + encodeURIComponent(tool.id);
       const actions = el('div', 'tool-actions');
-      const detailsBtn = el('button', 'details-btn', expandedCards.has(tool.id) ? 'Hide details' : 'Setup & steps');
-      detailsBtn.dataset.details = tool.id;
       const runBtn = el('button', 'run-btn', 'Run');
       runBtn.dataset.run = tool.id;
-      actions.append(detailsBtn, runBtn);
-      foot.append(tagBox, actions);
+      actions.appendChild(runBtn);
+      foot.append(link, actions);
 
-      const details = el('div', 'tool-details');
-      details.dataset.detailsBody = tool.id;
-      if (info) {
-        details.appendChild(detailRow('Requirement', info.requirement));
-        details.appendChild(detailRow('Install · Windows', info.install_windows, true));
-        details.appendChild(detailRow('Install · Linux', info.install_linux, true));
-        details.appendChild(detailRow('If dependency missing', info.fallback));
-        const stepWrap = el('div', 'detail-row');
-        stepWrap.appendChild(el('h5', '', 'Process steps'));
-        stepWrap.appendChild(stepsList(info.steps));
-        details.appendChild(stepWrap);
-      } else {
-        details.appendChild(el('p', 'muted', 'Environment audit unavailable.'));
-      }
-
-      card.append(top, desc, envLine, foot, details);
+      card.append(top, desc, foot);
       const latest = results.find((item) => item.tool === tool.id);
       if (latest) card.appendChild(inlineResult(latest));
       toolGrid.appendChild(card);
     });
-  }
-
-  /* -------------------------------------------------- environment area */
-  function envStat(label, value, tone) {
-    const box = el('div', 'env-stat' + (tone ? ' ' + tone : ''));
-    box.appendChild(el('span', '', label));
-    box.appendChild(el('strong', '', value));
-    return box;
-  }
-
-  function renderEnvironment() {
-    envSummary.innerHTML = '';
-    envGrid.innerHTML = '';
-    if (!env) {
-      envSummary.appendChild(envStat('Audit', 'unavailable', 'warn'));
-      envGrid.appendChild(el('p', 'empty-env', 'Environment audit could not be loaded.'));
-      return;
-    }
-
-    const packages = env.packages || {};
-    const installed = Object.values(packages).filter(Boolean).length;
-    envSummary.appendChild(envStat('Python', 'v' + (env.python || '?')));
-    envSummary.appendChild(envStat('Python packages', installed + '/' + Object.keys(packages).length + ' installed', 'good'));
-    envSummary.appendChild(envStat('Tools ready', (env.summary || {}).ready ?? '—', 'good'));
-    envSummary.appendChild(envStat('Fallback mode', (env.summary || {}).fallback ?? '—', 'warn'));
-    envSummary.appendChild(envStat('Audited at', env.generated_at || '—'));
-
-    (env.tools || []).forEach((item) => {
-      const card = el('article', 'env-card');
-      const head = el('div', 'env-card-head');
-      head.appendChild(el('h3', '', item.name));
-      head.appendChild(badge(item.status, item.status.toUpperCase()));
-      card.appendChild(head);
-      card.appendChild(el('div', 'env-path', item.path ? item.path : item.mode + ' engine (Python)'));
-
-      const req = el('div', 'env-row');
-      req.appendChild(el('span', '', 'Requirement'));
-      req.appendChild(el('p', '', item.requirement));
-      card.appendChild(req);
-
-      const win = el('div', 'env-row');
-      win.appendChild(el('span', '', 'Install · Windows'));
-      win.appendChild(el('code', 'install-box', item.install_windows));
-      card.appendChild(win);
-
-      const lin = el('div', 'env-row');
-      lin.appendChild(el('span', '', 'Install · Linux / macOS'));
-      lin.appendChild(el('code', 'install-box', item.install_linux));
-      card.appendChild(lin);
-
-      const fb = el('div', 'env-row');
-      fb.appendChild(el('span', '', 'Availability / fallback'));
-      fb.appendChild(el('p', '', item.fallback));
-      card.appendChild(fb);
-
-      const steps = el('div', 'env-row');
-      steps.appendChild(el('span', '', 'Process steps'));
-      steps.appendChild(stepsList(item.steps));
-      card.appendChild(steps);
-
-      envGrid.appendChild(card);
-    });
-  }
-
-  async function refreshEnvironment(silent) {
-    try {
-      const response = await fetch('/api/environment');
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      env = await response.json();
-      renderHero();
-      renderEnvironment();
-      renderTools();
-      if (!silent) toast('Environment audit refreshed.');
-    } catch (error) {
-      if (!silent) toast('Audit fail: ' + error.message, true);
-    }
   }
 
   /* ------------------------------------------------------------ scans */
@@ -492,14 +330,6 @@
 
   /* ------------------------------------------------------------ events */
   toolGrid.addEventListener('click', (event) => {
-    const details = event.target.closest('[data-details]');
-    if (details) {
-      const id = details.dataset.details;
-      if (expandedCards.has(id)) expandedCards.delete(id);
-      else expandedCards.add(id);
-      renderTools();
-      return;
-    }
     const run = event.target.closest('[data-run]');
     if (run) runTool(run.dataset.run, 'card');
   });
@@ -524,16 +354,12 @@
     renderTools();
     toast('Results cleared.');
   });
-  $('#refreshEnv').addEventListener('click', () => refreshEnvironment(false));
   targetInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') runAll('passive', 'console');
   });
 
   /* -------------------------------------------------------------- init */
   initNav();
-  renderHero();
   renderTools();
-  renderEnvironment();
   renderResults();
-  refreshEnvironment(true);
 })();

@@ -47,11 +47,11 @@ pre{{background:#010409;border:1px solid #21262d;border-radius:6px;padding:12px;
 white-space:pre-wrap;word-break:break-word;font-size:.8rem;color:#a5d6ff;max-height:420px}}
 </style></head><body>
 <h1>AbidRecon Report</h1>
-<div class="sub">Target: {escape(target or '—')} &middot; Generated: {datetime.now():%Y-%m-%d %H:%M:%S}
+<div class="sub">AbidRecon by Abid Iqbal &middot; Target: {escape(target or '—')} &middot; Generated: {datetime.now():%Y-%m-%d %H:%M:%S}
 &middot; Tools: {len(results)}</div>
 {body}
 <footer style="color:#59636e;font-size:.76rem;margin-top:30px">
-Authorized testing only. AbidRecon is an educational OSINT/recon UI.
+Authorized testing only. AbidRecon by Abid Iqbal is an educational OSINT/recon UI.
 </footer></body></html>"""
 
 
@@ -76,7 +76,7 @@ def build_pdf(results, target):
         0,
         5,
         _pdf_safe(
-            f"Target: {target or '-'}  |  Generated: {datetime.now():%Y-%m-%d %H:%M:%S}"
+            f"AbidRecon by Abid Iqbal  |  Target: {target or '-'}  |  Generated: {datetime.now():%Y-%m-%d %H:%M:%S}"
             f"  |  Tools: {len(results)}"
         ),
         new_x="LMARGIN",
@@ -136,7 +136,7 @@ def build_pdf(results, target):
     pdf.multi_cell(
         0,
         4,
-        "Authorized testing only. AbidRecon is an educational OSINT/recon UI. "
+        "Authorized testing only. AbidRecon by Abid Iqbal is an educational OSINT/recon UI. "
         "Only scan systems you own or have written permission to test.",
         new_x="LMARGIN",
         new_y="NEXT",

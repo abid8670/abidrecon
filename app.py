@@ -21,11 +21,18 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 @app.get("/")
 def index():
+    return render_template("index.html", tools=tool_metadata())
+
+
+@app.get("/setup")
+def setup():
+    env = environment_report()
+    packages = env.get("packages", {})
     return render_template(
-        "index.html",
-        tools=tool_metadata(),
-        environment=environment_report(),
-        settings=SETTINGS,
+        "setup.html",
+        environment=env,
+        installed_packages=sum(1 for value in packages.values() if value),
+        total_packages=len(packages),
     )
 
 

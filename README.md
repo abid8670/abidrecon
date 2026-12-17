@@ -8,10 +8,12 @@
 
 </div>
 
-A professional, browser-based OSINT / reconnaissance workspace with ten classic
-information-gathering tools. Type a domain, pick a tool, and get clean parsed results
-with a live dependency audit. Every tool shows its requirements, install commands,
-fallback engine and exact process steps before you run it.
+A clean, simple, browser-based OSINT / reconnaissance workspace with ten classic
+information-gathering tools. Open the page, enter a domain or IP you are allowed to
+test, click **Run** on a tool card, and read the result right under that card. Download an
+HTML or PDF report when you are done. Dependency, install and process details live on a
+separate **Setup** page, not on the home page — run `python run.py` and missing Python
+packages are installed automatically on first run.
 
 **Built by [Abid Iqbal](https://github.com/abid8670)** — Assistant Manager IT & Networks at
 Blue Group of Companies (Khilafat Cola), IT Manager / Digital Transformation Consultant and
@@ -26,22 +28,32 @@ SkillFront **ISO/IEC 27001 Information Security Associate™**
 
 ## Features
 
-- **10 recon tools** — passive OSINT and active network checks in one UI.
+- **Simple, user-focused home page** — a short hero, a 4-step "How it works" card, the
+  10 tool cards, the console and a compact About section. No install instructions,
+  dependency audit or process steps on the home page.
+- **10 recon tools** — passive OSINT and active network checks in one UI, with category
+  filters (All / Passive / Active).
 - **Results right under the tool** — running a tool from its card renders the latest parsed
-  JSON result inside that same card and auto-scrolls it into view. The console keeps the
-  full session history as well.
+  JSON result inside that same card and scrolls it into view automatically. The console
+  keeps the full session history as well.
+- **Separate Setup & Dependencies page at `/setup`** — quick start, requirements, live
+  audit summary and one card per tool showing requirement, Windows/Linux install commands,
+  "If missing" fallback and numbered process steps. Each tool card links directly to its
+  Setup card (`/setup#tool-<id>`).
+- **One-command install with auto dependency install** — `python run.py` checks Flask,
+  requests and fpdf2; any missing package is installed from `requirements.txt`
+  automatically, then the app starts. Optional system binaries are never downloaded — the
+  built-in Python fallbacks cover them.
 - **HTML + PDF reports** — download a standalone HTML report (`POST /api/report`) or a
   printable PDF report (`POST /api/report.pdf`, built with `fpdf2`) for the current target
-  and session.
+  and session. Both carry the "AbidRecon by Abid Iqbal" attribution.
 - **English UI + Google Translate** — all interface text and backend messages are in
   English, with a language selector (English, Urdu, Hindi, Arabic, Spanish, French, German,
   Chinese) powered by the official Google Translate widget.
-- **Bigger branding** — the AbidRecon logo is enlarged in the navbar, hero panel, footer and
-  this README.
+- **Bigger branding** — the AbidRecon logo is enlarged in the navbar (52 px), hero card
+  (150 px), footer (38 px) and this README (280 px).
 - **Live dependency audit** at `/api/environment` — shows the real binary path, requirement,
   Windows/Linux install commands, fallback engine and numbered process steps for every tool.
-- **Deep tool details** — expand "Setup & steps" on any tool card, or read the full
-  Environment section for the complete matrix.
 - **Safe by design** — fixed tool registry, validated targets, `shell=False`, timeouts,
   authorization gate, `textContent` rendering, escaped reports, localhost binding by default.
 - **Vercel-ready** — includes `vercel.json`, `api/index.py` WSGI entry point, root
@@ -51,34 +63,35 @@ SkillFront **ISO/IEC 27001 Information Security Associate™**
 
 All screenshots below were captured from the running app on `http://127.0.0.1:5000`.
 
-### 1. Landing page — bigger logo, Google Translate selector, live audit preview
+### 1. Landing page — simple, clean, user-focused
 
 ![AbidRecon landing page](docs/screenshots/landing.png)
 
-The landing page shows the larger AbidRecon logo in the navbar (52 px), hero panel (150 px)
-and footer (38 px), the Google Translate language dropdown (8 languages), and the live
-dependency audit teaser on the right. The hero buttons jump straight to the console or the
-full dependency audit.
+The landing page is deliberately minimal: nav (Tools, Console, Setup, About), Google
+Translate language dropdown (8 languages), a short hero and its 4-step "How it works" card
+with the larger AbidRecon logo (52 px in the navbar, 150 px in the hero card, 38 px in the
+footer). The hero buttons jump straight to the console or the Setup page.
 
 ### 2. Tools with inline results
 
 ![Tool cards with inline latest result](docs/screenshots/tools-inline-result.png)
 
-Every tool card carries `Setup & steps` (requirement, Windows install, Linux install,
-fallback, numbered process steps) and `Run`. After a tool runs from its card, the latest
-result — status, summary, command line, parsed JSON and collapsible raw output — is rendered
-directly below that card as **Latest result**, and the page scrolls to it automatically.
-The same run is also stored in the console history.
+Every tool card is compact: icon, name, category badge, one-line description, a
+`Setup details` link to its `/setup#tool-<id>` card, and `Run`. After a tool runs from its
+card, the latest result — status, summary, command line, parsed JSON and collapsible raw
+output — is rendered directly below that card as **Latest result**, and the page scrolls
+to it automatically. The same run is also stored in the console history.
 
-### 3. Live environment & dependency audit
+### 3. Setup & Dependencies page
 
-![Environment and dependency audit](docs/screenshots/environment-audit.png)
+![Setup and dependencies page](docs/screenshots/setup-page.png)
 
-`environment.py` inspects the machine at runtime and reports the Python version, Python
-package status (Flask, requests, fpdf2, Pillow), tools ready, tools on fallback, audit
-timestamp, and per-tool path / requirement / Windows install / Linux install / fallback /
-process steps. "Fallback" means the tool still works through a Python-native engine — it
-is not unavailable.
+All dependency and process details live on `/setup`: the one-command quick start
+(`python run.py` auto-installs missing Python packages), requirements, live audit summary
+(Python version, Python packages installed, tools ready, fallback count, platform) and one
+card per tool with requirement, Windows install command, Linux/macOS install command,
+"If missing" fallback and numbered process steps. A "Re-run audit" button reloads the page
+for a fresh audit, and a compact Vercel deployment note sits at the bottom.
 
 ### 4. Console results and HTML / PDF report download
 
@@ -88,8 +101,8 @@ The console lists every scan for the current target with parsed JSON and raw out
 copy buttons, duration and command line. The target box validates input as a bare domain or
 IP, and active scans require the authorization checkbox. The top-right buttons download an
 **HTML report** (`POST /api/report`) or a **PDF report** (`POST /api/report.pdf`). For this
-screenshot the results panel was temporarily expanded so the report buttons and a result
-card are visible together.
+screenshot the results panel was temporarily expanded and the floating shortcut hidden so
+the report buttons and result cards are visible together.
 
 ## Commands implemented
 
@@ -108,7 +121,8 @@ card are visible together.
 
 ## Dependency audit matrix
 
-Audit is performed live by `environment.py` when the page loads and on "Re-run audit".
+Audit is performed live by `environment.py` when `/setup` is opened (or `GET /api/environment`
+is called) and refreshing the page with "Re-run audit" takes a fresh snapshot.
 The table below is a snapshot from the development machine (Windows, Python 3.13.7).
 
 | Tool | Needed | Status on dev machine | Where to install | If missing |
@@ -132,39 +146,55 @@ missing binary has either a Python-native implementation or a documented fallbac
 
 ## Install & run
 
+### Quick start — one command, dependencies installed automatically
+
+```bash
+git clone https://github.com/abid8670/abidrecon.git
+cd abidrecon
+python run.py
+```
+
+`run.py` checks whether `flask`, `requests` and `fpdf` can be imported. If any of them is
+missing, it runs `python -m pip install -r requirements.txt` automatically, then starts
+the app at **http://127.0.0.1:5000**. Open that address in your browser and use the app; no
+separate install step is needed. If the automatic install fails (for example no internet
+connection), the launcher stops and prints the exact manual pip command to run.
+
 ### Requirements
 
 - **Python 3.10+** (tested on Python 3.13.7 on Windows)
-- **Python packages** (installed from `requirements.txt`):
+- **Python packages** (installed automatically by `run.py`, or manually from `requirements.txt`):
   - `Flask>=3.0.0` — web framework and JSON API
   - `requests>=2.31.0` — crt.sh, HTTP headers, OSINT and Red Hawk aggregation
   - `fpdf2>=2.8.0` — PDF report generation (`POST /api/report.pdf`)
-- **Optional system tools** (only needed if you want the real binaries instead of the
-  built-in Python fallbacks): `ping`, `tracert`/`traceroute`, `dig`, `whois`, `nmap`,
-  `subfinder`, `theHarvester`
+- **Optional system tools** (never required, never downloaded automatically — only needed
+  if you want the real binaries instead of the built-in Python fallbacks): `ping`,
+  `tracert`/`traceroute`, `dig`, `whois`, `nmap`, `subfinder`, `theHarvester`. Install
+  commands for every tool are listed on the app's **Setup** page (`/setup`) and in the
+  audit table below.
 - **Network access** — outbound DNS (UDP/TCP 53), HTTP/HTTPS (80/443) for crt.sh,
   DuckDuckGo and target web checks, and outbound TCP 43 for WHOIS.
 - **Browser** — a modern browser for the UI; Google Translate is loaded from
   `translate.google.com` when the online language selector is used.
 
-### Steps (cloned GitHub repo)
+### Manual install (alternative)
 
 ```bash
 git clone https://github.com/abid8670/abidrecon.git
 cd abidrecon
 
-# 1. Create and activate a virtual environment
+# 1. Optional: create and activate a virtual environment
 python -m venv .venv
 # Windows (PowerShell):  .venv\Scripts\Activate.ps1
 # Windows (cmd):         .venv\Scripts\activate.bat
 # Linux / macOS:         source .venv/bin/activate
 
-# 2. Install dependencies
+# 2. Install dependencies manually
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
 # 3. Run the app
-python app.py
+python app.py        # or: python run.py
 # open http://127.0.0.1:5000
 ```
 
@@ -250,10 +280,11 @@ python -c "from api.index import app; print(app.name)"   # should print: app
 
 ### What works on Vercel — and platform limits
 
-- **Works online:** the full UI, live dependency audit, Google Translate selector, DNS
-  lookup, crt.sh subdomains, HTTP headers, Red Hawk aggregation, HTML and PDF reports,
-  and the Python fallback engines for subdomain enumeration, OSINT harvesting and port
-  scanning.
+- **Works online:** the full UI, the Setup page with its live dependency audit, Google
+  Translate selector, DNS lookup, crt.sh subdomains, HTTP headers, Red Hawk aggregation,
+  HTML and PDF reports, and the Python fallback engines for subdomain enumeration, OSINT
+  harvesting and port scanning. `run.py` is a local launcher only; Vercel installs
+  `requirements.txt` itself.
 - **Binaries are not installed on Vercel:** `ping`, `tracert`, `nmap`, `subfinder`,
   `theHarvester`, `dig` and `whois` binaries are absent in the serverless runtime. The app
   detects this and uses its documented fallbacks (TCP connect scan on the fixed port
@@ -283,7 +314,8 @@ python -c "from api.index import app; print(app.name)"   # should print: app
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/` | GET | Web UI |
+| `/` | GET | Clean web UI (home page) |
+| `/setup` | GET | Setup & Dependencies page: quick start, requirements, live audit, per-tool install commands and process steps, Vercel note |
 | `/api/tools` | GET | Tool metadata |
 | `/api/environment` | GET | Live dependency audit (binaries, packages, requirements, steps) |
 | `/health` | GET | Health check |
@@ -304,7 +336,9 @@ python -m unittest discover -s recon_web/tests -t . -v
 ```
 
 Tests cover target validation, the fixed tool registry, the dependency-audit matrix,
-the homepage SEO/brand/PDF/translate hooks, the PDF report endpoint and the presence of
+the homepage SEO/brand/translate hooks, the simple home page (no audit internals, links to
+`/setup`), the Setup page content, the `run.py` auto-install launcher (mocked
+`find_spec`/`subprocess.check_call`), the HTML and PDF report endpoints, and the presence of
 the Vercel deployment files.
 
 ## About the maker
@@ -330,9 +364,10 @@ Contact: [email](mailto:Abid8670@gmail.com) · [phone / WhatsApp](https://wa.me/
 
 ## Search visibility (SEO)
 
-The landing page ships with descriptive `<title>`, meta description and keywords, Open Graph and
-Twitter cards, a canonical link to the repository, semantic headings, image alt text and JSON-LD
-structured data describing both **Abid Iqbal** (Person) and **AbidRecon** (SoftwareApplication).
+Both `/` and `/setup` ship with descriptive `<title>` tags, meta descriptions and keywords;
+the landing page adds Open Graph and Twitter cards, a canonical link to the repository,
+semantic headings, image alt text and JSON-LD structured data describing both **Abid Iqbal**
+(Person) and **AbidRecon** (SoftwareApplication).
 `/robots.txt` and `/sitemap.xml` are available for crawlers. Names used for indexing:
 “AbidRecon”, “Abid Iqbal” and “abid8670”.
 

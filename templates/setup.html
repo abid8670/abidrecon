@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup &amp; Dependencies — AbidRecon by Abid Iqbal</title>
+  <meta name="description" content="Install AbidRecon and see the live dependency audit: requirements, Windows and Linux install commands, fallback engines and process steps for every tool.">
+  <meta name="author" content="Abid Iqbal">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0a1018">
+  <link rel="icon" type="image/webp" href="/static/logo.webp">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="nav-brand" href="/" aria-label="AbidRecon home">
+      <img src="/static/logo.webp" alt="AbidRecon logo">
+      <span class="nav-brand-text"><strong>AbidRecon</strong><small>Setup &amp; dependencies</small></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+    <div class="nav-links" id="navLinks">
+      <a href="/">Home</a>
+      <a href="/#tools">Tools</a>
+      <a href="/#console">Console</a>
+      <a href="/#about">About</a>
+    </div>
+
+    <div class="lang-box" title="Translate this page" aria-label="Language selector">
+      <span aria-hidden="true">🌐</span>
+      <div id="google_translate_element"></div>
+    </div>
+
+    <a class="btn btn-primary btn-sm nav-cta" href="/">Open app <span aria-hidden="true">→</span></a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================ SETUP HERO ============================ -->
+  <section class="setup-hero">
+    <div class="container">
+      <span class="kicker">SETUP &amp; DEPENDENCIES</span>
+      <h1>Install once.<br><span class="gradient">Run everything.</span></h1>
+      <p class="setup-lead">
+        AbidRecon installs its Python dependencies automatically on first run.
+        If an optional system tool is missing, the app simply uses its built-in Python fallback.
+        Every requirement, install command and process step is listed below.
+      </p>
+      <div class="setup-cta">
+        <a class="btn btn-primary" href="/">← Back to app</a>
+        <a class="btn btn-outline" href="/setup">↻ Re-run audit</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ QUICK START ============================ -->
+  <section class="section setup-section">
+    <div class="container setup-grid">
+      <article class="panel-card quickstart">
+        <span class="kicker">QUICK START</span>
+        <h2>One command, everything installed</h2>
+        <p>
+          Clone the repo and run <code>python run.py</code>. It checks Flask, requests and
+          <code>fpdf2</code> — any missing package is installed from <code>requirements.txt</code>
+          automatically, then the app starts.
+        </p>
+        <pre class="code-block">git clone https://github.com/abid8670/abidrecon.git
+cd abidrecon
+python run.py</pre>
+        <p class="muted">
+          Open <strong>http://127.0.0.1:5000</strong> in your browser. Manual alternative:
+          <code>python -m pip install -r requirements.txt</code> then <code>python app.py</code>.
+        </p>
+      </article>
+
+      <article class="panel-card">
+        <span class="kicker">REQUIREMENTS</span>
+        <h2>What you need</h2>
+        <ul class="check-list">
+          <li><strong>Python 3.10+</strong> — tested on Python 3.13</li>
+          <li><strong>Python packages</strong> — Flask, requests, fpdf2 (auto-installed by <code>run.py</code>)</li>
+          <li><strong>Internet</strong> — DNS, HTTP/HTTPS and TCP 43 for WHOIS lookups</li>
+          <li><strong>Browser</strong> — for the web UI, Google Translate and reports</li>
+        </ul>
+        <p class="muted">
+          Optional system tools (nmap, subfinder, theHarvester, dig, whois) are not required —
+          every missing binary has a fallback.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================ LIVE AUDIT ============================ -->
+  <section class="section section-alt" id="audit">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">LIVE AUDIT</span>
+          <h2>Dependencies &amp; process steps</h2>
+          <p>
+            Audited from this machine in real time. <strong>Ready</strong> means the tool or
+            binary was found. <strong>Fallback</strong> means the Python-native engine runs
+            instead — the tool still works.
+          </p>
+        </div>
+        <span class="section-count">Audited {{ environment.generated_at }}</span>
+      </div>
+
+      <div class="env-summary">
+        <div class="env-stat"><span>Python</span><strong>v{{ environment.python }}</strong></div>
+        <div class="env-stat good"><span>Python packages</span><strong>{{ installed_packages }}/{{ total_packages }} installed</strong></div>
+        <div class="env-stat good"><span>Tools ready</span><strong>{{ environment.summary.ready }}</strong></div>
+        <div class="env-stat warn"><span>Fallback mode</span><strong>{{ environment.summary.fallback }}</strong></div>
+        <div class="env-stat"><span>Platform</span><strong>{{ environment.platform.split('-')[0] }}</strong></div>
+      </div>
+
+      <div class="env-grid">
+        {% for item in environment.tools %}
+        <article class="env-card" id="tool-{{ item.tool }}">
+          <div class="env-card-head">
+            <h3>{{ item.name }}</h3>
+            <span class="badge {{ item.status }}">{{ item.status.upper() }}</span>
+          </div>
+          <div class="env-path">{{ item.path if item.path else item.mode ~ ' engine (Python)' }}</div>
+
+          <div class="env-row">
+            <span>Requirement</span>
+            <p>{{ item.requirement }}</p>
+          </div>
+          <div class="env-row">
+            <span>Install · Windows</span>
+            <code class="install-box">{{ item.install_windows }}</code>
+          </div>
+          <div class="env-row">
+            <span>Install · Linux / macOS</span>
+            <code class="install-box">{{ item.install_linux }}</code>
+          </div>
+          <div class="env-row">
+            <span>If missing</span>
+            <p>{{ item.fallback }}</p>
+          </div>
+          <div class="env-row">
+            <span>Process steps</span>
+            <ol class="env-steps">
+              {% for step in item.steps %}<li>{{ step }}</li>{% endfor %}
+            </ol>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ VERCEL ============================ -->
+  <section class="section setup-section">
+    <div class="container">
+      <article class="panel-card vercel-card">
+        <span class="kicker">DEPLOYMENT</span>
+        <h2>Run it on Vercel</h2>
+        <p>
+          <code>vercel.json</code>, <code>api/index.py</code> and <code>requirements.txt</code>
+          are included. Vercel installs the Python packages automatically. Log in once and run
+          <code>vercel --prod</code>, or import the repo in the Vercel dashboard.
+        </p>
+        <p class="muted">
+          On Vercel, system binaries (nmap, subfinder, theHarvester, ping) are not installed,
+          so the documented Python fallbacks run. WHOIS over TCP 43 may be blocked by the
+          platform. Full deployment notes are in the repository README.
+        </p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/static/logo.webp" alt="">
+      <span>AbidRecon</span>
+    </div>
+    <p>© 2026 <strong>Abid Iqbal</strong> · Authorized testing only · Educational use</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="mailto:Abid8670@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('navToggle');
+    var links = document.getElementById('navLinks');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '×' : '☰';
+    });
+  })();
+</script>
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    if (!window.google || !google.translate || !google.translate.TranslateElement) return;
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,ur,hi,ar,es,fr,de,zh-CN',
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" defer></script>
+</body>
+</html>
