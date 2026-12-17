@@ -36,6 +36,11 @@ def setup():
     )
 
 
+@app.get("/about")
+def about():
+    return render_template("about.html")
+
+
 @app.get("/api/tools")
 def api_tools():
     return jsonify(tools=tool_metadata())
@@ -91,11 +96,21 @@ def sitemap():
     from datetime import datetime
 
     loc = request.host_url.rstrip("/")
+    today = f"{datetime.now():%Y-%m-%d}"
+    pages = (
+        ("/", "1.0", "weekly"),
+        ("/setup", "0.6", "monthly"),
+        ("/about", "0.7", "monthly"),
+    )
+    entries = "\n".join(
+        f"  <url><loc>{loc}{path}</loc><lastmod>{today}</lastmod>"
+        f"<changefreq>{freq}</changefreq><priority>{priority}</priority></url>"
+        for path, priority, freq in pages
+    )
     body = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"  <url><loc>{loc}/</loc><lastmod>{datetime.now():%Y-%m-%d}</lastmod>"
-        '<changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+        f"{entries}\n"
         "</urlset>\n"
     )
     return Response(body, mimetype="application/xml; charset=utf-8")

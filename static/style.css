@@ -292,6 +292,17 @@ body { top: 0 !important; }
 .check-list li strong { color: var(--text); }
 .vercel-card { max-width: 900px; }
 
+/* ---------------- about page ---------------- */
+.about-steps { margin-top: 16px; }
+.pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.pillar {
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+}
+.pillar-icon { font-size: 1.5rem; line-height: 1; }
+.pillar h3 { margin: 10px 0 6px; font-size: .98rem; }
+.pillar p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.65; }
+
 /* ---------------- dependency audit (setup page) ---------------- */
 .env-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .env-stat {

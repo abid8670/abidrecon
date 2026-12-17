@@ -48,6 +48,12 @@ class TestRegistry(unittest.TestCase):
         ids = {tool["id"] for tool in metadata}
         self.assertEqual(ids, set(TOOLS_BY_ID))
 
+    def test_every_tool_has_a_plain_english_intro(self):
+        for tool in tool_metadata():
+            with self.subTest(tool=tool["id"]):
+                self.assertGreaterEqual(len(tool["description"]), 30)
+                self.assertTrue(tool["description"].endswith("."))
+
     def test_active_tools_are_marked(self):
         active = {t["id"] for t in tool_metadata() if t["category"] == "active"}
         self.assertEqual(active, {"ping", "traceroute", "nmap"})

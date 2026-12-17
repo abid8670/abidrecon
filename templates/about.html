@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — AbidRecon by Abid Iqbal</title>
+  <meta name="description" content="About AbidRecon and its maker Abid Iqbal: a clean, free OSINT and reconnaissance workspace with 10 tools, clear explanations, HTML/PDF reports and safe authorized testing.">
+  <meta name="author" content="Abid Iqbal">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0a1018">
+  <link rel="icon" type="image/webp" href="/static/logo.webp">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="nav-brand" href="/" aria-label="AbidRecon home">
+      <img src="/static/logo.webp" alt="AbidRecon logo">
+      <span class="nav-brand-text"><strong>AbidRecon</strong><small>About</small></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+    <div class="nav-links" id="navLinks">
+      <a href="/">Home</a>
+      <a href="/#tools">Tools</a>
+      <a href="/#console">Console</a>
+      <a href="/setup">Setup</a>
+      <a href="/about">About</a>
+    </div>
+
+    <div class="lang-box" title="Translate this page" aria-label="Language selector">
+      <span aria-hidden="true">🌐</span>
+      <div id="google_translate_element"></div>
+    </div>
+
+    <a class="btn btn-primary btn-sm nav-cta" href="/">Open app <span aria-hidden="true">→</span></a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================ ABOUT HERO ============================ -->
+  <section class="setup-hero">
+    <div class="container">
+      <span class="kicker">ABOUT</span>
+      <h1>About <span class="gradient">AbidRecon</span></h1>
+      <p class="setup-lead">
+        AbidRecon is a free, open-source reconnaissance workspace built by
+        <strong>Abid Iqbal</strong>. It brings ten classic information-gathering tools into one
+        clean page, explains each result in plain English, and lets you download an HTML or PDF
+        report — all with a strong focus on safe, authorized testing.
+      </p>
+      <div class="setup-cta">
+        <a class="btn btn-primary" href="/">▶ Open the app</a>
+        <a class="btn btn-outline" href="/setup">Setup &amp; dependencies</a>
+        <a class="btn btn-ghost" href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">View source on GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ WHAT + HOW ============================ -->
+  <section class="section setup-section">
+    <div class="container setup-grid">
+      <article class="panel-card">
+        <span class="kicker">WHAT IS IT?</span>
+        <h2>Recon tools without the clutter</h2>
+        <p>
+          Most recon tools live in separate command-line programs with different flags and
+          output formats. AbidRecon puts ten of them in one simple web page, so you can start
+          a check with a single click and read the result right where you clicked.
+        </p>
+        <p>
+          It is made for students, IT teams and security professionals who want a quick,
+          readable first look at a domain or IP address they are allowed to test. You do not
+          need to remember any command-line options — enter a target, pick a tool and press
+          <strong>Run</strong>.
+        </p>
+        <p>
+          The home page stays short and simple. All dependency, install and process details
+          live on the separate <a href="/setup">Setup page</a>.
+        </p>
+      </article>
+
+      <article class="panel-card">
+        <span class="kicker">HOW IT WORKS</span>
+        <h2>Four simple steps</h2>
+        <ol class="hero-steps about-steps">
+          <li><span>1</span> Enter a domain or IP address you are authorized to test.</li>
+          <li><span>2</span> Click <strong>Run</strong> on any tool card, or use the console for a batch.</li>
+          <li><span>3</span> Read the result right under the card — no page reload needed.</li>
+          <li><span>4</span> Download an HTML or PDF report when you are done.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================ WHAT YOU CAN DO ============================ -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">WHAT YOU CAN DO</span>
+          <h2>Everything in one clean workspace</h2>
+          <p>Ten tools, plain-English results and reports that are ready to share.</p>
+        </div>
+      </div>
+
+      <div class="pillar-grid">
+        <article class="pillar">
+          <div class="pillar-icon">🔎</div>
+          <h3>Passive OSINT</h3>
+          <p>Look up DNS records, WHOIS details, HTTP headers, subdomains, public emails and hosts — without touching the target's services.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-icon">📡</div>
+          <h3>Active checks</h3>
+          <p>Run ping, traceroute and a port scan on systems you own or have written permission to test. These tools ask for confirmation first.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-icon">⚡</div>
+          <h3>Inline results</h3>
+          <p>Every result appears under the tool card that produced it, so you always know what belongs to which check.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-icon">📄</div>
+          <h3>HTML &amp; PDF reports</h3>
+          <p>Save the whole session as a clean, standalone HTML report or a printable PDF report with the AbidRecon by Abid Iqbal attribution.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-icon">🌐</div>
+          <h3>Easy to read</h3>
+          <p>Short tool intros, clear summaries and neatly formatted JSON. The interface is in English and can be translated with Google Translate.</p>
+        </article>
+        <article class="pillar">
+          <div class="pillar-icon">🧩</div>
+          <h3>Works with less setup</h3>
+          <p>Python packages install automatically with <code>python run.py</code>. If an optional system tool is missing, a built-in Python fallback takes over.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ABOUT THE MAKER ============================ -->
+  <section class="section" id="maker">
+    <div class="container about-grid">
+      <div class="about-copy">
+        <span class="kicker">ABOUT THE MAKER</span>
+        <h2>Built by <span class="gradient">Abid Iqbal</span>.</h2>
+        <p class="about-role">Assistant Manager IT &amp; Networks · Cyber Security · Lahore, Pakistan</p>
+        <p>
+          Abid Iqbal is an IT professional with 6+ years of experience across network
+          infrastructure, ERP/HRMS systems and workflow automation. He works as Assistant
+          Manager IT &amp; Networks at Blue Group of Companies (Khilafat Cola) and has earlier
+          worked with Blue Properties.com, Next Pharmaceutical Product and AZO Tech.
+        </p>
+        <p>
+          He is a cyber security practitioner with training from ITU Lahore (Kali Linux,
+          Nmap, Wireshark, Metasploit, Burp Suite and OWASP ZAP) and holds the SkillFront
+          <strong>ISO/IEC 27001 Information Security Associate™</strong> certification
+          (certificate #57568027990934). He is also the creator of <strong>Zenora</strong>
+          and <strong>AbidRecon</strong>.
+        </p>
+        <p>
+          AbidRecon started from a simple idea: reconnaissance should be easy to learn and
+          safe to use. Instead of hiding behind long commands, every tool explains what it
+          does in simple words and shows exactly where its result comes from.
+        </p>
+        <div class="about-links">
+          <a class="btn btn-outline btn-sm" href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">Source on GitHub →</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/abid8670" target="_blank" rel="noreferrer">GitHub profile</a>
+          <a class="btn btn-ghost btn-sm" href="mailto:Abid8670@gmail.com">Email</a>
+          <a class="btn btn-ghost btn-sm" href="https://wa.me/923014671929" target="_blank" rel="noreferrer">WhatsApp</a>
+        </div>
+      </div>
+
+      <aside class="about-card maker-card">
+        <a href="https://www.skillfront.com/Badges/57568027990934" target="_blank" rel="noreferrer">
+          <img class="cert-badge" src="/static/cert-badge.png" alt="SkillFront ISO/IEC 27001 Information Security Associate badge awarded to Abid Iqbal">
+        </a>
+        <h3>Certified &amp; verified</h3>
+        <p class="cert-text">
+          <strong>ISO/IEC 27001 Information Security Associate™</strong><br>
+          SkillFront · Issued 11 Nov 2026 · Lifetime validity<br>
+          Certificate #57568027990934
+        </p>
+        <a class="cert-link" href="https://www.skillfront.com/Badges/57568027990934" target="_blank" rel="noreferrer">Verify official badge ↗</a>
+        <dl>
+          <div><dt>Role</dt><dd>Assistant Manager IT &amp; Networks</dd></div>
+          <div><dt>Company</dt><dd>Blue Group of Companies · Khilafat Cola</dd></div>
+          <div><dt>Location</dt><dd>Lahore, Pakistan</dd></div>
+          <div><dt>Education</dt><dd>BSIT · Global Institute, Lahore</dd></div>
+          <div><dt>Training</dt><dd>Cyber Security · ITU Lahore</dd></div>
+          <div><dt>Maker of</dt><dd>Zenora · AbidRecon</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ SAFETY + TECH ============================ -->
+  <section class="section section-alt">
+    <div class="container setup-grid">
+      <article class="panel-card">
+        <span class="kicker">SAFE BY DESIGN</span>
+        <h2>For authorized testing only</h2>
+        <p>
+          AbidRecon is an educational and professional aid. It must only be used on systems
+          you own or have written permission to test.
+        </p>
+        <ul class="check-list">
+          <li><strong>Fixed tool list</strong> — the browser can only ask for one of the ten tools, never a custom command.</li>
+          <li><strong>Clean targets only</strong> — every target is checked as a bare domain or IP address; URLs, paths and shell characters are rejected.</li>
+          <li><strong>No shell injection</strong> — system commands run with argument lists, <code>shell=False</code> and a timeout.</li>
+          <li><strong>Permission first</strong> — active tools (ping, traceroute, port scan) stay locked until you tick the authorization box.</li>
+          <li><strong>Nothing stored</strong> — results live only in your browser session; reports are created on demand.</li>
+        </ul>
+      </article>
+
+      <article class="panel-card">
+        <span class="kicker">BUILT WITH</span>
+        <h2>Simple, open technology</h2>
+        <ul class="check-list">
+          <li><strong>Backend</strong> — Python and Flask, with a small fixed tool registry.</li>
+          <li><strong>Network &amp; reports</strong> — <code>requests</code> for web lookups and <code>fpdf2</code> for PDF reports.</li>
+          <li><strong>Frontend</strong> — plain HTML, CSS and JavaScript. No build step, no frameworks.</li>
+          <li><strong>Languages</strong> — English interface with a Google Translate selector (8 languages).</li>
+          <li><strong>Run it anywhere</strong> — locally with <code>python run.py</code>, or deploy the included Vercel configuration.</li>
+        </ul>
+        <p class="muted">
+          Free and open source on <a href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">GitHub</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="/static/logo.webp" alt="">
+      <span>AbidRecon</span>
+    </div>
+    <p>© 2026 <strong>Abid Iqbal</strong> · Authorized testing only · Educational use</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/setup">Setup</a>
+      <a href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="mailto:Abid8670@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('navToggle');
+    var links = document.getElementById('navLinks');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '×' : '☰';
+    });
+  })();
+</script>
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    if (!window.google || !google.translate || !google.translate.TranslateElement) return;
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,ur,hi,ar,es,fr,de,zh-CN',
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" defer></script>
+</body>
+</html>

@@ -61,6 +61,7 @@ class TestEnvironment(unittest.TestCase):
         client = app.test_client()
         html = client.get("/").get_data(as_text=True)
         self.assertIn('href="/setup"', html)
+        self.assertIn('href="/about"', html)
         self.assertIn("RECON_TOOLS", html)
         self.assertIn("Open the console", html)
         for leaked in ("envGrid", "tool-details", "install_windows", "RECON_ENV"):
@@ -77,6 +78,8 @@ class TestEnvironment(unittest.TestCase):
             "requirements.txt",
             "Re-run audit",
             "Vercel",
+            'href="/about"',
+            "Add python.exe to PATH",
             "google_translate_element",
         ):
             self.assertIn(text, html)
@@ -85,6 +88,31 @@ class TestEnvironment(unittest.TestCase):
             self.assertIn(f'id="tool-{item["tool"]}"', html)
             self.assertIn(item["requirement"], html)
             self.assertIn(item["fallback"], html)
+
+    def test_about_page_explains_app_and_maker(self):
+        client = app.test_client()
+        response = client.get("/about")
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        for text in (
+            "About <span class=\"gradient\">AbidRecon</span>",
+            "Abid Iqbal",
+            "ISO/IEC 27001",
+            "Authorized testing only",
+            "Python",
+            "Flask",
+            "python run.py",
+            'href="/setup"',
+            'href="/"',
+            "google_translate_element",
+        ):
+            self.assertIn(text, html)
+
+    def test_sitemap_lists_all_pages(self):
+        client = app.test_client()
+        body = client.get("/sitemap.xml").get_data(as_text=True)
+        for path in ("/</loc>", "/setup</loc>", "/about</loc>"):
+            self.assertIn(path, body)
 
     def test_html_report_endpoint_carries_maker(self):
         client = app.test_client()
@@ -135,10 +163,15 @@ class TestEnvironment(unittest.TestCase):
         self.assertIn(b"abidrecon_report.pdf", response.headers["Content-Disposition"].encode())
 
     def test_vercel_ready_files(self):
-        for name in ("vercel.json", "api/index.py", "requirements.txt", "run.py"):
+        for name in ("vercel.json", "api/index.py", "requirements.txt", "run.py", ".python-version"):
             self.assertTrue((REPO_ROOT / name).is_file(), name)
         config = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
-        self.assertEqual(config["builds"][0]["src"], "api/index.py")
+        self.assertNotIn("builds", config)
+        self.assertEqual(config["rewrites"][0]["destination"], "/api")
+        self.assertEqual(config["functions"]["api/index.py"]["maxDuration"], 60)
+        excluded = config["functions"]["api/index.py"]["excludeFiles"]
+        self.assertNotIn("templates", excluded)
+        self.assertNotIn("static", excluded)
         requirements = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
         self.assertIn("fpdf2", requirements)
         self.assertIn("flask", requirements)

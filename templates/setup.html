@@ -27,7 +27,7 @@
       <a href="/">Home</a>
       <a href="/#tools">Tools</a>
       <a href="/#console">Console</a>
-      <a href="/#about">About</a>
+      <a href="/about">About</a>
     </div>
 
     <div class="lang-box" title="Translate this page" aria-label="Language selector">
@@ -46,9 +46,11 @@
       <span class="kicker">SETUP &amp; DEPENDENCIES</span>
       <h1>Install once.<br><span class="gradient">Run everything.</span></h1>
       <p class="setup-lead">
-        AbidRecon installs its Python dependencies automatically on first run.
-        If an optional system tool is missing, the app simply uses its built-in Python fallback.
-        Every requirement, install command and process step is listed below.
+        AbidRecon installs its Python packages automatically the first time you run it.
+        If an optional system tool such as nmap, dig or subfinder is missing, a built-in
+        Python fallback takes over; ping and traceroute simply report a clear message when
+        they are unavailable. Every requirement, install command and step is listed below
+        in plain English.
       </p>
       <div class="setup-cta">
         <a class="btn btn-primary" href="/">← Back to app</a>
@@ -74,6 +76,9 @@ python run.py</pre>
         <p class="muted">
           Open <strong>http://127.0.0.1:5000</strong> in your browser. Manual alternative:
           <code>python -m pip install -r requirements.txt</code> then <code>python app.py</code>.
+          If <code>python</code> is not recognized, install Python 3.10+ from
+          <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">python.org</a>
+          and tick <strong>“Add python.exe to PATH”</strong> during setup.
         </p>
       </article>
 
@@ -88,7 +93,8 @@ python run.py</pre>
         </ul>
         <p class="muted">
           Optional system tools (nmap, subfinder, theHarvester, dig, whois) are not required —
-          every missing binary has a fallback.
+          each has a native Python path that works without them. ping and traceroute use your
+          operating system's built-in tools, which come with Windows, Linux and macOS.
         </p>
       </article>
     </div>
@@ -167,9 +173,11 @@ python run.py</pre>
           <code>vercel --prod</code>, or import the repo in the Vercel dashboard.
         </p>
         <p class="muted">
-          On Vercel, system binaries (nmap, subfinder, theHarvester, ping) are not installed,
-          so the documented Python fallbacks run. WHOIS over TCP 43 may be blocked by the
-          platform. Full deployment notes are in the repository README.
+          On Vercel, system binaries are not installed: nmap, dig, subfinder and theHarvester
+          use their documented Python fallbacks and WHOIS uses a native TCP 43 client, while
+          ping and traceroute show a clear “binary not available” message — run the app
+          locally for those two. Some hosts also block outbound TCP 43, in which case WHOIS
+          reports a clear error. Full deployment notes are in the repository README.
         </p>
       </article>
     </div>
@@ -185,6 +193,7 @@ python run.py</pre>
     <p>© 2026 <strong>Abid Iqbal</strong> · Authorized testing only · Educational use</p>
     <div class="footer-links">
       <a href="/">Home</a>
+      <a href="/about">About</a>
       <a href="https://github.com/abid8670/abidrecon" target="_blank" rel="noreferrer">GitHub</a>
       <a href="mailto:Abid8670@gmail.com">Email</a>
     </div>
