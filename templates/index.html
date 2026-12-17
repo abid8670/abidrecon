@@ -9,18 +9,19 @@
   <meta name="author" content="Abid Iqbal">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#0a1018">
-  <link rel="canonical" href="https://github.com/abid8670/abidrecon">
+  <link rel="canonical" href="https://abidrecon-ydjv.vercel.app/">
+    <link rel="alternate" type="text/plain" title="AbidRecon for LLMs" href="/llms.txt">
 
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="AbidRecon">
-  <meta property="og:title" content="AbidRecon — OSINT &amp; Reconnaissance Console by Abid Iqbal">
-  <meta property="og:description" content="Ten recon tools in one clean workspace with inline results and HTML/PDF reports — built by Abid Iqbal.">
-  <meta property="og:image" content="/static/logo.webp">
-  <meta property="og:url" content="https://github.com/abid8670/abidrecon">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AbidRecon — OSINT &amp; Reconnaissance Console by Abid Iqbal">
-  <meta name="twitter:description" content="Ten recon tools in one clean workspace with inline results and HTML/PDF reports.">
-  <meta name="twitter:image" content="/static/logo.webp">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AbidRecon">
+    <meta property="og:title" content="AbidRecon — Free OSINT &amp; Reconnaissance Console (10 Tools)">
+    <meta property="og:description" content="Ten recon tools in one clean workspace with inline results and HTML/PDF reports — built by Abid Iqbal, Lahore.">
+    <meta property="og:image" content="https://abidrecon-ydjv.vercel.app/static/logo.webp">
+    <meta property="og:url" content="https://abidrecon-ydjv.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AbidRecon — Free OSINT &amp; Reconnaissance Console (10 Tools)">
+    <meta name="twitter:description" content="Ten recon tools in one clean workspace with inline results and HTML/PDF reports — built by Abid Iqbal, Lahore.">
+    <meta name="twitter:image" content="https://abidrecon-ydjv.vercel.app/static/logo.webp">
 
   <link rel="icon" type="image/webp" href="/static/logo.webp">
   <link rel="stylesheet" href="/static/style.css">
@@ -56,17 +57,58 @@
         "knowsAbout": ["Cyber Security", "OSINT", "Information Security", "ISO/IEC 27001", "Flask", "Python", "ERP", "SAP Business One", "Laravel", "Digital Transformation", "Zenora", "n8n"]
       },
       {
-        "@type": "SoftwareApplication",
-        "name": "AbidRecon",
-        "applicationCategory": "SecurityApplication",
-        "applicationSubCategory": "OSINT and Reconnaissance",
-        "operatingSystem": "Windows, Linux, macOS",
-        "description": "Browser-based reconnaissance console with 10 tools, inline results, safe Python fallbacks and downloadable HTML/PDF reports.",
-        "url": "https://github.com/abid8670/abidrecon",
-        "author": { "@id": "https://github.com/abid8670#person" },
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "featureList": "Ping, Traceroute, WHOIS, DNS, crt.sh, subdomain enumeration, email harvesting, port scanning, HTTP headers, aggregated web recon, HTML report, PDF report, Google Translate language selector"
-      }
+              "@type": "SoftwareApplication",
+              "name": "AbidRecon",
+              "applicationCategory": "SecurityApplication",
+              "applicationSubCategory": "OSINT and Reconnaissance",
+              "operatingSystem": "Any operating system with a modern web browser",
+              "description": "Browser-based reconnaissance console with 10 tools, inline results, safe Python fallbacks and downloadable HTML/PDF reports.",
+              "url": "https://abidrecon-ydjv.vercel.app/",
+              "author": { "@id": "https://github.com/abid8670#person" },
+              "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+              "featureList": [
+                "Ping", "Traceroute", "WHOIS", "DNS lookup", "crt.sh subdomains",
+                "Subdomain enumeration", "Email harvesting", "TCP port scanning",
+                "HTTP headers", "Aggregated web recon", "HTML report", "PDF report"
+              ]
+            },
+            {
+              "@type": "FAQPage",
+              "mainEntity": [
+                {
+                  "@type": "Question",
+                  "name": "Is AbidRecon legal to use?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Use it only on domains or IP addresses you own or have written permission to test. Active tools require an explicit authorization checkbox, and unauthorized scanning is illegal."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Does AbidRecon work on Vercel without installing anything?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. The full UI, passive OSINT tools, Python fallback engines, HTML/PDF reports and the dependency audit run on Vercel. Ping, traceroute and some native binaries need a local install, outbound TCP 43 may be blocked, and scans are limited to 60 seconds."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Do I need to install nmap, dig or whois?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. The app uses native Python fallbacks for DNS, WHOIS, subdomain enumeration, HTTP headers and TCP port scanning. Optional binaries are listed on the Setup page when you need deeper active scans."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Are scan results stored on a server?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. Results stay in the browser session and reports are generated per request; nothing is persisted server-side."
+                  }
+                }
+              ]
+            }
     ]
   }
   </script>
@@ -171,10 +213,41 @@
       </div>
 
       <div class="grid" id="toolGrid"></div>
-    </div>
-  </section>
 
-  <!-- ============================ CONSOLE ============================ -->
+            <div class="section-head tool-directory-head">
+              <div>
+                <span class="kicker">TOOL DIRECTORY</span>
+                <h3>All 10 tools, in plain English</h3>
+              </div>
+              <span class="section-count">Static content for search &amp; AI crawlers</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="tool-directory">
+                <thead>
+                  <tr>
+                    <th scope="col">Tool</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">What it does</th>
+                    <th scope="col">Setup</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for tool in tools %}
+                  <tr>
+                    <th scope="row">{{ tool.icon }} {{ tool.name }}</th>
+                    <td><span class="badge {{ tool.category }}">{{ tool.category | upper }}</span></td>
+                    <td>{{ tool.description }}</td>
+                    <td><a href="/setup#tool-{{ tool.id }}">Setup details</a></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================ CONSOLE ============================ -->
   <section class="section section-alt" id="console">
     <div class="container">
       <div class="section-head">
@@ -236,7 +309,7 @@
         <h2>Built by <span class="gradient">Abid Iqbal</span>.</h2>
         <p class="about-role">Assistant Manager IT &amp; Networks · Cyber Security · Lahore, Pakistan</p>
         <p>
-          IT professional with 6+ years across infrastructure, ERP/HRMS and automation.
+          IT professional with 7+ years across infrastructure, ERP/HRMS and automation.
           Currently Assistant Manager IT &amp; Networks at Blue Group of Companies (Khilafat Cola)
           and creator of Zenora and AbidRecon. ISO/IEC 27001 Information Security Associate™
           (SkillFront) with cyber security training from ITU Lahore.
@@ -266,9 +339,58 @@
           <div><dt>Education</dt><dd>BSIT · Global Institute, Lahore</dd></div>
         </dl>
       </aside>
-    </div>
-  </section>
-</main>
+          </div>
+        </section>
+
+        <!-- ============================ FAQ ============================ -->
+        <section class="section" id="faq">
+          <div class="container faq-container">
+            <div class="section-head">
+              <div>
+                <span class="kicker">FAQ</span>
+                <h2>Common questions</h2>
+                <p>Straight answers about safety, hosting and what runs where.</p>
+              </div>
+            </div>
+
+            <div class="faq-list">
+              <div class="faq-item" id="faq-legal">
+                <h3>Is AbidRecon legal to use?</h3>
+                <p>
+                  Use it only on domains or IP addresses you own or have written permission to test.
+                  Active tools (ping, traceroute, port scan) require an explicit authorization checkbox,
+                  and unauthorized scanning is illegal. The app validates that the target is a bare
+                  domain or IP and rejects URLs, paths and shell characters.
+                </p>
+              </div>
+              <div class="faq-item" id="faq-vercel">
+                <h3>Does AbidRecon work on Vercel without installing anything?</h3>
+                <p>
+                  Yes. The full UI, passive OSINT tools, Python fallback engines, HTML/PDF reports and
+                  the live dependency audit run on Vercel. Ping, traceroute and some native binaries
+                  need a local install, outbound TCP 43 may be blocked, and scans are limited to
+                  60 seconds by the platform. Nothing is stored server-side.
+                </p>
+              </div>
+              <div class="faq-item" id="faq-install">
+                <h3>Do I need to install nmap, dig or whois?</h3>
+                <p>
+                  No. The app uses native Python fallbacks for DNS, WHOIS, subdomain enumeration,
+                  HTTP headers and TCP port scanning. Optional binaries are listed on the
+                  <a href="/setup">Setup page</a> when you need deeper active scans.
+                </p>
+              </div>
+              <div class="faq-item" id="faq-storage">
+                <h3>Are scan results stored on a server?</h3>
+                <p>
+                  No. Results stay in the browser session and reports are generated per request;
+                  nothing is persisted server-side. Close the tab and the session is gone.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
 <footer class="site-footer">
   <div class="container footer-inner">

@@ -46,6 +46,70 @@ def api_tools():
     return jsonify(tools=tool_metadata())
 
 
+@app.get("/llms.txt")
+def llms_txt():
+    body = """# AbidRecon — OSINT & Reconnaissance Console
+
+> Free browser-based recon console with 10 tools for authorized testing of your own domains and IP addresses. Built by Abid Iqbal, IT Manager & Networks, Lahore, Pakistan.
+
+## Links
+
+- Live app: https://abidrecon-ydjv.vercel.app/
+- Source: https://github.com/abid8670/abidrecon
+- Setup: https://abidrecon-ydjv.vercel.app/setup
+- About: https://abidrecon-ydjv.vercel.app/about
+- Tool registry (JSON): https://abidrecon-ydjv.vercel.app/api/tools
+- Environment audit (JSON): https://abidrecon-ydjv.vercel.app/api/environment
+- Health: https://abidrecon-ydjv.vercel.app/health
+
+## Safety
+
+Only run tools against domains or IPs you own or have written permission to test. Active tools (ping, traceroute, port scan) require an explicit authorization confirmation. Unauthorized scanning is illegal. Targets must be bare domains or IPs; URLs, paths and shell characters are rejected.
+
+## Tools
+
+| id | tool | category | description |
+|---|---|---|---|
+| ping | Ping | active | Checks whether a host is online and how fast it replies. |
+| traceroute | Traceroute | active | Shows the path your connection takes to reach a host. |
+| whois | WHOIS | passive | Shows who registered a domain, when it expires and its name servers. |
+| dns | DNS Lookup | passive | Finds the IPv4 and IPv6 addresses behind a domain name. |
+| crtsh | crt.sh Subdomains | passive | Finds subdomains from public SSL/TLS certificate records. |
+| subfinder | Subdomain Enum | passive | Finds subdomains of a domain using public sources. |
+| harvester | theHarvester (OSINT) | passive | Collects public email addresses and host names linked to a domain. |
+| nmap | Port Scan (Nmap) | active | Checks which common ports are open on a host (permission required). |
+| headers | HTTP Headers | passive | Shows the server's reply headers and any missing security headers. |
+| redhawk | Web Recon (Red Hawk style) | passive | Runs several passive checks and gathers the results in one place. |
+
+## API
+
+- GET /api/tools — JSON tool registry (id, name, icon, category, description, tags).
+- GET /api/environment — live audit of Python packages and available binaries.
+- POST /api/scan — JSON body: {"tool": "<id>", "target": "<domain-or-ip>", "authorized": true|false}. Returns a JSON result.
+- POST /api/report — returns an HTML report for the current target/session.
+- POST /api/report.pdf — returns a PDF report.
+
+## Run locally
+
+Python 3.10+ and git:
+
+    git clone https://github.com/abid8670/abidrecon.git
+    cd abidrecon
+    python run.py
+
+`run.py` installs missing Python packages from requirements.txt automatically. Optional system binaries (nmap, dig, whois, subfinder, theHarvester, ping/traceroute) are not downloaded; the app uses documented Python fallbacks and reports when a binary is required.
+
+## Platform notes
+
+On Vercel the full UI, passive tools, fallback engines, reports and the dependency audit work. Native binaries are absent, outbound TCP 43 may be blocked, scans are limited to 60 seconds, and nothing is persisted server-side.
+
+## Stack
+
+Python, Flask, requests, fpdf2. Server-rendered Jinja templates, vanilla JS, HTML/PDF reports.
+"""
+    return Response(body, mimetype="text/plain; charset=utf-8")
+
+
 @app.get("/api/environment")
 def api_environment():
     return jsonify(environment_report())

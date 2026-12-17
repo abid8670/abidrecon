@@ -499,3 +499,20 @@ pre.output {
   .setup-hero { padding: 44px 0 18px; }
   .panel-card { padding: 20px; }
 }
+
+/* ---------------- tool directory & faq ---------------- */
+.tool-directory-head { margin-top: 2.5rem; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table.tool-directory { width: 100%; border-collapse: collapse; font-size: .94rem; }
+table.tool-directory th, table.tool-directory td { padding: .85rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+table.tool-directory thead th { background: rgba(255,255,255,.04); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+table.tool-directory tbody tr:last-child th, table.tool-directory tbody tr:last-child td { border-bottom: 0; }
+table.tool-directory tbody tr:hover { background: rgba(255,255,255,.03); }
+table.tool-directory tbody th { font-weight: 600; white-space: nowrap; }
+.table-wrap a { text-decoration: underline; }
+
+.faq-container { max-width: 920px; }
+.faq-list { margin-top: 1rem; border-top: 1px solid var(--line); }
+.faq-item { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.faq-item h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.faq-item p { margin: 0; color: var(--muted); line-height: 1.65; }
